@@ -1,0 +1,319 @@
+/* =========================================================
+   SAGUNTO PADEL CUP
+   COMO FUNCIONA - DISEÑO MODERNO
+   OPCIÓN 01
+   ========================================================= */
+
+.pasos {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.25rem;
+
+    margin: 0;
+    padding: 0;
+
+    list-style: none;
+}
+
+/* =========================================================
+   TARJETA
+   ========================================================= */
+
+.tarjeta {
+    position: relative;
+    isolation: isolate;
+
+    display: block;
+    min-width: 0;
+    min-height: 27rem;
+
+    overflow: hidden;
+
+    border: 1px solid rgb(13 27 42 / 9%);
+    border-radius: 1.2rem;
+
+    background: #0D1B2A;
+    color: #fff;
+
+    text-decoration: none;
+
+    box-shadow:
+        0 8px 22px rgb(13 27 42 / 10%);
+
+    transition:
+        transform 220ms ease,
+        box-shadow 220ms ease;
+}
+
+.tarjeta:hover {
+    transform: translateY(-5px);
+
+    box-shadow:
+        0 18px 35px rgb(13 27 42 / 19%);
+}
+
+.tarjeta:focus-visible {
+    outline: 3px solid #F0443A;
+    outline-offset: 4px;
+}
+
+/* =========================================================
+   IMAGEN
+   ========================================================= */
+
+.imagen {
+    position: absolute;
+    z-index: -2;
+    inset: 0;
+
+    display: block;
+    overflow: hidden;
+
+    background: #0D1B2A;
+}
+
+.imagen img {
+    object-fit: cover;
+    object-position: center;
+
+    transition:
+        transform 650ms cubic-bezier(.2, .7, .2, 1);
+}
+
+.tarjeta:hover .imagen img {
+    transform: scale(1.055);
+}
+
+/* =========================================================
+   DEGRADADO
+   ========================================================= */
+
+.degradado {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+
+    display: block;
+
+    background: linear-gradient(180deg,
+            rgb(13 27 42 / 0%) 0%,
+            rgb(13 27 42 / 5%) 28%,
+            rgb(13 27 42 / 42%) 48%,
+            rgb(13 27 42 / 88%) 72%,
+            rgb(8 17 27 / 98%) 100%);
+}
+
+/* =========================================================
+   CONTENIDO
+   ========================================================= */
+
+.contenido {
+    position: relative;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+
+    min-height: 27rem;
+
+    padding: 1.5rem;
+
+    gap: 0.7rem;
+}
+
+/* =========================================================
+   ETIQUETA DE PASO
+   ========================================================= */
+
+.numero {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+
+    width: fit-content;
+
+    border-radius: 999px;
+
+    background: #F0443A;
+
+    padding: 0.48rem 0.9rem;
+
+    color: #fff;
+
+    font-family: var(--font-poppins), sans-serif;
+    font-size: 0.78rem;
+    font-weight: 800;
+
+    letter-spacing: 0.1em;
+    line-height: 1.2;
+
+    text-transform: uppercase;
+}
+
+/* =========================================================
+   TÍTULO
+   ========================================================= */
+
+.titulo {
+    display: block;
+
+    max-width: 14ch;
+
+    margin-top: 0.15rem;
+    padding-right: 2.5rem;
+
+    color: #fff;
+
+    font-family: var(--font-poppins), sans-serif;
+    font-size: clamp(1.55rem, 2.2vw, 1.9rem);
+
+    font-weight: 800;
+
+    letter-spacing: -0.035em;
+    line-height: 1.13;
+}
+
+/* =========================================================
+   DESCRIPCIÓN
+   ========================================================= */
+
+.descripcion {
+    display: block;
+
+    max-width: 31ch;
+
+    padding-right: 2.5rem;
+
+    color: rgb(255 255 255 / 91%);
+
+    font-family: var(--font-poppins), sans-serif;
+    font-size: 0.9rem;
+
+    font-weight: 400;
+    line-height: 1.55;
+}
+
+/* =========================================================
+   FLECHA
+   ========================================================= */
+
+.flecha {
+    position: absolute;
+    right: 1.15rem;
+    bottom: 1.15rem;
+
+    display: grid;
+    place-items: center;
+
+    width: 2.85rem;
+    height: 2.85rem;
+
+    border-radius: 50%;
+
+    background: #fff;
+    color: #0D1B2A;
+
+    transition:
+        background-color 200ms ease,
+        color 200ms ease,
+        transform 200ms ease;
+}
+
+.flecha :global(.google-icon) {
+    font-size: 1.3rem;
+}
+
+.tarjeta:hover .flecha {
+    background: #F0443A;
+    color: #fff;
+
+    transform: translate(2px, -2px);
+}
+
+/* =========================================================
+   TABLET
+   ========================================================= */
+
+@media (max-width: 1023px) {
+
+    .pasos {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .tarjeta,
+    .contenido {
+        min-height: 25rem;
+    }
+
+    .titulo {
+        font-size: 1.7rem;
+    }
+}
+
+/* =========================================================
+   MÓVIL
+   ========================================================= */
+
+@media (max-width: 767px) {
+
+    .pasos {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1rem;
+    }
+
+    .tarjeta,
+    .contenido {
+        min-height: 24rem;
+    }
+
+    .contenido {
+        padding: 1.3rem;
+    }
+
+    .titulo {
+        max-width: 15ch;
+        font-size: 1.7rem;
+    }
+
+    .descripcion {
+        font-size: 0.9rem;
+    }
+
+    .flecha {
+        right: 1rem;
+        bottom: 1rem;
+    }
+}
+
+/* =========================================================
+   MÓVILES PEQUEÑOS
+   ========================================================= */
+
+@media (max-width: 380px) {
+
+    .tarjeta,
+    .contenido {
+        min-height: 22rem;
+    }
+
+    .contenido {
+        padding: 1.1rem;
+    }
+
+    .titulo {
+        font-size: 1.5rem;
+    }
+}
+
+/* =========================================================
+   ACCESIBILIDAD
+   ========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .tarjeta,
+    .imagen img,
+    .flecha {
+        transition: none;
+    }
+}

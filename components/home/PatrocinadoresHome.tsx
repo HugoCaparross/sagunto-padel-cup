@@ -1,3 +1,4 @@
+
 "use client";
 
 import Image from "next/image";
@@ -5,10 +6,15 @@ import Link from "next/link";
 import { useState } from "react";
 import GoogleIcon from "@/components/ui/GoogleIcon";
 import { PATROCINADORES_LOCALES } from "@/lib/home/patrocinadores-locales";
-import type { HistoricoPatrocinador, PatrocinadorPublico } from "@/lib/patrocinio/publico";
+import type {
+    HistoricoPatrocinador,
+    PatrocinadorPublico,
+} from "@/lib/patrocinio/publico";
 import s from "./home.module.css";
 
-type Props = { historial: HistoricoPatrocinador[] };
+type Props = {
+    historial: HistoricoPatrocinador[];
+};
 
 type PatrocinadorTarjeta = {
     id: string;
@@ -17,7 +23,10 @@ type PatrocinadorTarjeta = {
     webUrl: string | null;
     tipo: PatrocinadorPublico["tipo"];
     fondoOscuro: boolean;
-    pruebas: { id: string; nombre: string }[];
+    pruebas: {
+        id: string;
+        nombre: string;
+    }[];
 };
 
 function normalizarNombre(nombre: string): string {
@@ -28,31 +37,52 @@ function normalizarNombre(nombre: string): string {
         .replace(/[^a-z0-9]/g, "");
 }
 
-function obtenerPatrocinadores(historial: HistoricoPatrocinador[]): PatrocinadorTarjeta[] {
+function obtenerPatrocinadores(
+    historial: HistoricoPatrocinador[]
+): PatrocinadorTarjeta[] {
     const tarjetas = new Map<string, PatrocinadorTarjeta>();
 
     for (const { prueba, patrocinadores } of historial) {
         for (const patrocinador of patrocinadores) {
             const logoLocal = PATROCINADORES_LOCALES.find(
-                (local) => normalizarNombre(local.nombre) === normalizarNombre(patrocinador.nombre)
+                (local) =>
+                    normalizarNombre(local.nombre) ===
+                    normalizarNombre(patrocinador.nombre)
             );
+
             const tarjeta = tarjetas.get(patrocinador.id);
 
             if (tarjeta) {
-                if (!tarjeta.pruebas.some((p) => p.id === prueba.id)) {
-                    tarjeta.pruebas.push({ id: prueba.id, nombre: prueba.nombre });
+                if (
+                    !tarjeta.pruebas.some(
+                        (p) => p.id === prueba.id
+                    )
+                ) {
+                    tarjeta.pruebas.push({
+                        id: prueba.id,
+                        nombre: prueba.nombre,
+                    });
                 }
+
                 continue;
             }
 
             tarjetas.set(patrocinador.id, {
                 id: patrocinador.id,
                 nombre: patrocinador.nombre,
-                logoUrl: patrocinador.logoUrl?.trim() || logoLocal?.logoUrl || "",
+                logoUrl:
+                    patrocinador.logoUrl?.trim() ||
+                    logoLocal?.logoUrl ||
+                    "",
                 webUrl: patrocinador.webUrl,
                 tipo: patrocinador.tipo,
                 fondoOscuro: logoLocal?.fondoOscuro ?? false,
-                pruebas: [{ id: prueba.id, nombre: prueba.nombre }],
+                pruebas: [
+                    {
+                        id: prueba.id,
+                        nombre: prueba.nombre,
+                    },
+                ],
             });
         }
     }
@@ -79,19 +109,39 @@ function LogoPatro({
         />
     ) : (
         <GoogleIcon
-            name={p.tipo === "institucional" ? "account_balance" : "sports_tennis"}
+            name={
+                p.tipo === "institucional"
+                    ? "account_balance"
+                    : "sports_tennis"
+            }
             className={s.patroLogoIcono}
         />
     );
+
     const contenido = (
         <>
-            <span className={`${s.patroLogoMarco} ${p.fondoOscuro ? s.patroLogoMarcoOscuro : ""}`}>
+            <span
+                className={`${s.patroLogoMarco} ${p.fondoOscuro
+                        ? s.patroLogoMarcoOscuro
+                        : ""
+                    }`}
+            >
                 {logo}
             </span>
-            <span className={s.patroNombre}>{p.nombre}</span>
-            <span className={s.patroPruebas} aria-label="Pruebas en las que ha participado">
+
+            <span className={s.patroNombre}>
+                {p.nombre}
+            </span>
+
+            <span
+                className={s.patroPruebas}
+                aria-label="Pruebas en las que ha participado"
+            >
                 {p.pruebas.map((prueba) => (
-                    <span className={s.patroPrueba} key={prueba.id}>
+                    <span
+                        className={s.patroPrueba}
+                        key={prueba.id}
+                    >
                         {prueba.nombre}
                     </span>
                 ))}
@@ -100,7 +150,11 @@ function LogoPatro({
     );
 
     if (!p.webUrl) {
-        return <div className={s.patroTarjeta}>{contenido}</div>;
+        return (
+            <div className={s.patroTarjeta}>
+                {contenido}
+            </div>
+        );
     }
 
     return (
@@ -127,12 +181,23 @@ function CarrilPatrocinadores({
     pausado: boolean;
 }) {
     return (
-        <div className={`${s.patroCarril} ${invertido ? s.patroCarrilInvertido : ""} ${pausado ? s.patroCarrilPausado : ""}`}>
+        <div
+            className={`${s.patroCarril} ${invertido ? s.patroCarrilInvertido : ""
+                } ${pausado ? s.patroCarrilPausado : ""
+                }`}
+        >
             {[0, 1].map((copia) => (
-                <ul className={s.patroGrupo} aria-hidden={copia === 1} key={copia}>
+                <ul
+                    className={s.patroGrupo}
+                    aria-hidden={copia === 1}
+                    key={copia}
+                >
                     {patrocinadores.map((p) => (
                         <li key={p.id}>
-                            <LogoPatro p={p} oculto={copia === 1} />
+                            <LogoPatro
+                                p={p}
+                                oculto={copia === 1}
+                            />
                         </li>
                     ))}
                 </ul>
@@ -141,24 +206,47 @@ function CarrilPatrocinadores({
     );
 }
 
-export default function PatrocinadoresHome({ historial }: Props) {
+export default function PatrocinadoresHome({
+    historial,
+}: Props) {
     const [pausado, setPausado] = useState(false);
-    const patrocinadores = obtenerPatrocinadores(historial);
+
+    const patrocinadores =
+        obtenerPatrocinadores(historial);
+
     const carriles = [
-        patrocinadores.filter((_, index) => index % 2 === 0),
-        patrocinadores.filter((_, index) => index % 2 === 1),
+        patrocinadores.filter(
+            (_, index) => index % 2 === 0
+        ),
+        patrocinadores.filter(
+            (_, index) => index % 2 === 1
+        ),
     ].filter((fila) => fila.length > 0);
 
     return (
-        <section className={`${s.section} ${s.sectionLight}`}>
+        <section
+            className={`${s.section} ${s.sectionLight}`}
+        >
             <div className={`container ${s.patroGrid}`}>
+
+                {/* CABECERA */}
+
                 <header className={s.patroIntro}>
-                    <p className={s.proximaEyebrow}>Juntos hacemos crecer el circuito</p>
-                    <h2 className={s.sectionTitle}>Patrocinadores y colaboradores</h2>
+                    <p className={s.proximaEyebrow}>
+                        Juntos hacemos crecer el circuito
+                    </p>
+
+                    <h2 className={s.sectionTitle}>
+                        Patrocinadores y colaboradores
+                    </h2>
+
                     <p className={s.sectionText}>
-                        Cada logotipo indica las pruebas en las que ha colaborado cada empresa.
+                        Cada logotipo indica las pruebas en
+                        las que ha colaborado cada empresa.
                     </p>
                 </header>
+
+                {/* CARRUSEL */}
 
                 <div className={s.patroContenido}>
                     {carriles.length > 0 ? (
@@ -179,22 +267,43 @@ export default function PatrocinadoresHome({ historial }: Props) {
                     ) : (
                         <div className={s.patroVacio}>
                             <GoogleIcon name="group" />
+
                             <div>
-                                <h3>El histórico está por llegar</h3>
-                                <p>Pronto podrás ver aquí qué empresas acompañan cada prueba.</p>
+                                <h3>
+                                    El histórico está por llegar
+                                </h3>
+
+                                <p>
+                                    Pronto podrás ver aquí qué
+                                    empresas acompañan cada prueba.
+                                </p>
                             </div>
                         </div>
                     )}
+
+                    {/* CONTROLES DEL CARRUSEL */}
+
                     <div className={s.patroAcciones}>
-                        <button type="button" className={s.patroPausar} aria-pressed={pausado} onClick={() => setPausado((valor) => !valor)}>
-                            {pausado ? "Reanudar carrusel" : "Pausar carrusel"}
+                        <button
+                            type="button"
+                            className={s.patroPausar}
+                            aria-pressed={pausado}
+                            onClick={() =>
+                                setPausado((valor) => !valor)
+                            }
+                        >
+                            {pausado
+                                ? "Reanudar carrusel"
+                                : "Pausar carrusel"}
                         </button>
-                        <Link href="/patrocinadores" className={s.patroVerMas}>
-                            Ver todos los patrocinadores
-                            <GoogleIcon name="arrow_outward" />
-                        </Link>
                     </div>
-                    <Link href="/patrocinadores/historico" className={s.patroVerMas}>
+
+                    {/* ÚNICO ENLACE, CENTRADO */}
+
+                    <Link
+                        href="/patrocinadores/historico"
+                        className={s.patroVerMas}
+                    >
                         Ver más patrocinadores
                         <GoogleIcon name="arrow_outward" />
                     </Link>

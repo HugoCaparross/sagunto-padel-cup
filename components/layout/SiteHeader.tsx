@@ -1,38 +1,94 @@
+
+"use client";
+
 import Link from "next/link";
-import { cerrarSesion } from "@/actions/auth";
+import { useEffect, useState } from "react";
+import GoogleIcon from "@/components/ui/GoogleIcon";
 import Logo from "@/components/brand/Logo";
 import MobileMenu from "@/components/layout/MobileMenu";
 import NavPrincipal from "@/components/layout/NavPrincipal";
-import { crearClienteServidor } from "@/lib/supabase/server";
-import GoogleIcon from "@/components/ui/GoogleIcon";
 
-export default async function SiteHeader() {
-    const supabase = await crearClienteServidor();
-    const {
-        data: { user },
-    } = await supabase.auth.getUser();
+type Props = {
+    logueado: boolean;
+    accionSalir: () => Promise<void>;
+};
+
+export default function SiteHeaderClient({
+    logueado,
+    accionSalir,
+}: Props) {
+    const [scrolled, setScrolled] = useState(false);
+
+    useEffect(() => {
+        const actualizar = () => {
+            setScrolled(window.scrollY > 36);
+        };
+
+        actualizar();
+
+        window.addEventListener("scroll", actualizar, {
+            passive: true,
+        });
+
+        return () => {
+            window.removeEventListener("scroll", actualizar);
+        };
+    }, []);
 
     return (
         <header
-            className="site-header sticky top-0 z-40 border-b border-white/10 bg-navy text-white"
+            className={`site-header spc-header z-40 text-white ${scrolled ? "site-header-home-scrolled" : ""
+                }`}
             style={{ height: "var(--header-height)" }}
         >
-            <div className="container flex h-full items-center justify-between gap-6">
-                <Link href="/" aria-label="Inicio" className="site-logo shrink-0">
+            <div className="container spc-header-inner">
+
+                {/* LOGOTIPO */}
+
+                <Link
+                    href="/"
+                    aria-label="Sagunto Padel Cup - Inicio"
+                    className="site-logo spc-header-logo"
+                >
                     <Logo />
                 </Link>
 
+                {/* NAVEGACIÓN */}
+
                 <NavPrincipal />
 
-                <div className="flex shrink-0 items-center gap-2 sm:gap-3">
-                    <Link href={user ? "/cuenta" : "/login"} aria-label={user ? "Mi panel de jugador" : "Acceso jugadores"} className="hidden h-11 w-11 items-center justify-center rounded-full text-white transition-colors hover:bg-white/10 lg:inline-flex">
+                {/* ACCIONES */}
+
+                <div className="spc-header-actions">
+
+                    <Link
+                        href={logueado ? "/cuenta" : "/login"}
+                        className="spc-header-login"
+                        aria-label={
+                            logueado
+                                ? "Mi panel de jugador"
+                                : "Iniciar sesión"
+                        }
+                    >
                         <GoogleIcon name="person" />
-                        <span className="sr-only">{user ? "Mi panel de jugador" : "Acceso jugadores"}</span>
+
+                        <span>
+                            {logueado ? "Mi cuenta" : "Iniciar sesión"}
+                        </span>
                     </Link>
-                    <Link href="/calendario" className="btn btn-primario">
+
+                    <Link
+                        href="/calendario"
+                        className="btn btn-primario site-header-cta spc-header-register"
+                    >
                         Inscribirse
+                        <GoogleIcon name="arrow_forward" />
                     </Link>
-                    <MobileMenu logueado={user !== null} accionSalir={cerrarSesion} />
+
+                    <MobileMenu
+                        logueado={logueado}
+                        accionSalir={accionSalir}
+                    />
                 </div>
             </div>
         </header>

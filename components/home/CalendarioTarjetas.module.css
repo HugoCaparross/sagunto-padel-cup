@@ -1,0 +1,277 @@
+/* =========================================================
+   SAGUNTO PADEL CUP
+   TARJETAS DEL CALENDARIO DE INICIO
+   ========================================================= */
+
+.card {
+    position: relative;
+    display: grid;
+    min-width: 0;
+    min-height: 23rem;
+    height: 100%;
+    overflow: hidden;
+    isolation: isolate;
+
+    border: 1px solid rgb(255 255 255 / 20%);
+    border-radius: 1.2rem;
+
+    background: var(--color-navy);
+    color: #fff;
+    text-decoration: none;
+
+    box-shadow: 0 1.1rem 2.4rem rgb(0 0 0 / 22%);
+
+    transition:
+        transform 180ms ease,
+        box-shadow 180ms ease;
+}
+
+/* HOVER */
+
+.card:hover,
+.card:focus-visible {
+    transform: translateY(-3px);
+
+    box-shadow:
+        0 1.5rem 2.8rem rgb(0 0 0 / 30%);
+}
+
+.card:focus-visible {
+    outline: 3px solid var(--color-coral);
+    outline-offset: 4px;
+}
+
+/* =========================================================
+   IMAGEN
+   ========================================================= */
+
+.image {
+    position: absolute;
+    z-index: 0;
+    inset: 0;
+
+    display: block;
+    overflow: hidden;
+
+    background: var(--color-navy);
+}
+
+.image img {
+    object-fit: cover;
+    object-position: center;
+
+    transition: transform 450ms ease;
+}
+
+.card:hover .image img,
+.card:focus-visible .image img {
+    transform: scale(1.045);
+}
+
+/* =========================================================
+   DEGRADADO OSCURO
+   ========================================================= */
+
+.overlay {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+
+    display: block;
+
+    background: linear-gradient(180deg,
+            rgb(9 15 18 / 12%) 0%,
+            rgb(9 15 18 / 20%) 30%,
+            rgb(9 15 18 / 68%) 66%,
+            rgb(9 15 18 / 94%) 100%);
+}
+
+/* =========================================================
+   ETIQUETA DE ESTADO
+   ========================================================= */
+
+.status {
+    position: absolute;
+    z-index: 2;
+    top: 1rem;
+    left: 1rem;
+
+    display: inline-flex;
+    max-width: calc(100% - 2rem);
+    align-items: center;
+    gap: 0.4rem;
+
+    border-radius: 999px;
+
+    background: #fff;
+    padding: 0.55rem 0.85rem;
+
+    color: var(--color-ink);
+
+    font-size: var(--spc-text-small);
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.status :global(.google-icon) {
+    flex: 0 0 auto;
+    font-size: 1.1rem;
+}
+
+/* =========================================================
+   CONTENIDO INFERIOR
+   ========================================================= */
+
+.content {
+    position: relative;
+    z-index: 2;
+
+    display: grid;
+    min-height: 23rem;
+
+    align-content: end;
+    gap: 0.8rem;
+
+    padding: clamp(1.25rem,
+            2.5vw,
+            1.75rem);
+}
+
+/* TEXTO SUPERIOR */
+
+.eyebrow {
+    color: rgb(255 255 255 / 90%);
+
+    font-family: var(--font-poppins), sans-serif;
+    font-size: var(--spc-text-small);
+    font-weight: 700;
+
+    letter-spacing: 0.12em;
+    line-height: 1.35;
+    text-transform: uppercase;
+}
+
+/* NOMBRE DE LA PRUEBA */
+
+.title {
+    max-width: 15ch;
+
+    color: #fff;
+
+    font-family: var(--font-poppins), sans-serif;
+    font-size: clamp(1.55rem, 2.5vw, 2.1rem);
+    font-weight: 800;
+
+    letter-spacing: -0.025em;
+    line-height: 1.12;
+
+    overflow-wrap: anywhere;
+}
+
+/* =========================================================
+   FECHA Y UBICACIÓN
+   ========================================================= */
+
+.meta {
+    display: flex;
+    flex-wrap: wrap;
+
+    gap: 0.65rem 1rem;
+
+    color: rgb(255 255 255 / 92%);
+
+    font-size: var(--spc-text-small);
+    line-height: 1.4;
+}
+
+.meta>span {
+    display: inline-flex;
+    min-width: 0;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.meta :global(.google-icon) {
+    flex: 0 0 auto;
+
+    color: #fff;
+    font-size: 1.05rem;
+}
+
+/* =========================================================
+   ENLACE INFERIOR
+   ========================================================= */
+
+.linkText {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 0.75rem;
+
+    margin-top: 0.25rem;
+
+    border-top: 1px solid rgb(255 255 255 / 32%);
+    padding-top: 0.85rem;
+
+    color: #fff;
+
+    font-size: var(--spc-text-small);
+    font-weight: 750;
+}
+
+.linkText :global(.google-icon) {
+    flex: 0 0 auto;
+
+    transition: transform 160ms ease;
+}
+
+.card:hover .linkText :global(.google-icon),
+.card:focus-visible .linkText :global(.google-icon) {
+    transform: translateX(4px);
+}
+
+/* =========================================================
+   TABLET Y MÓVIL
+   ========================================================= */
+
+@media (max-width: 767.98px) {
+
+    .card,
+    .content {
+        min-height: 22rem;
+    }
+
+    .card {
+        border-radius: 1rem;
+    }
+
+    .content {
+        gap: 0.7rem;
+        padding: 1.25rem;
+    }
+
+    .title {
+        font-size: clamp(1.55rem,
+                7vw,
+                1.9rem);
+    }
+
+    .status {
+        top: 0.85rem;
+        left: 0.85rem;
+    }
+}
+
+/* =========================================================
+   ACCESIBILIDAD
+   ========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .card,
+    .image img,
+    .linkText :global(.google-icon) {
+        transition: none;
+    }
+}
