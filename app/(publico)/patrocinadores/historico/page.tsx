@@ -4,10 +4,11 @@ import LogoPatrocinador from "@/components/patrocinio/LogoPatrocinador";
 import { fechaLarga } from "@/lib/formato";
 import { historicoPatrocinadores } from "@/lib/patrocinio/publico";
 
+import { conRespaldo } from "@/lib/publico/respaldo";
 export const metadata: Metadata = { title: "Histórico de patrocinadores" };
 
 export default async function PaginaHistorico() {
-  const historico = await historicoPatrocinadores();
+  const historico = await conRespaldo("historico de patrocinadores", historicoPatrocinadores, []);
 
   return (
     <main className="container space-y-12 py-12">

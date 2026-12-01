@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import PlayerNav from "@/components/layout/PlayerNav";
 import SiteFooter from "@/components/layout/SiteFooter";
 import SiteHeader from "@/components/layout/SiteHeader";
+import { cerrarSesion } from "@/actions/auth";
 import { usuarioActual } from "@/lib/auth/organizador";
 import { crearClienteServidor } from "@/lib/supabase/server";
 
@@ -22,7 +23,7 @@ export default async function LayoutJugador({
 
   return (
     <>
-      <SiteHeader />
+      <SiteHeader logueado accionSalir={cerrarSesion} />
       <PlayerNav />
       <div className="player-content ">{children}</div>
       <SiteFooter />

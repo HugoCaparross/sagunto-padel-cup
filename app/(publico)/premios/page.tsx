@@ -10,14 +10,17 @@ import Vacio from "@/components/ui/Vacio";
 import { CATEGORIAS, ETIQUETAS_CATEGORIA } from "@/lib/constantes";
 import { elegirPrueba, listarPruebasSelector, premiosDePrueba } from "@/lib/patrocinio/publico";
 
+import { conRespaldo } from "@/lib/publico/respaldo";
 export const metadata: Metadata = { title: "Premios" };
 type Props = { searchParams: Promise<{ prueba?: string }> };
 
 export default async function PaginaPremios({ searchParams }: Props) {
   const { prueba: slug } = await searchParams;
-  const pruebas = await listarPruebasSelector();
+  const pruebas = await conRespaldo("premios: selector de pruebas", listarPruebasSelector, []);
   const elegida = elegirPrueba(pruebas, slug);
-  const premios = elegida ? await premiosDePrueba(elegida.id) : [];
+  const premios = elegida
+    ? await conRespaldo("premios de la prueba", () => premiosDePrueba(elegida.id), [])
+    : [];
 
   return <main>
     <Migas items={[{ texto: "Premios" }]} />

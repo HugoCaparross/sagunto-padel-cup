@@ -9,7 +9,7 @@ import PatrocinadoresHome from "@/components/home/PatrocinadoresHome";
 import RankingTop5 from "@/components/home/RankingTop5";
 import UltimasNoticias from "@/components/home/UltimasNoticias";
 import { CATEGORIAS, type Categoria } from "@/lib/constantes";
-import { cargarDatosHome, type FilaTop } from "@/lib/home/datos";
+import { cargarDatosHome, DATOS_HOME_VACIOS, type FilaTop } from "@/lib/home/datos";
 import {
   NOTICIAS_DEMO,
   PRUEBA_DEMO,
@@ -19,6 +19,7 @@ import {
 } from "@/lib/home/datos-demo";
 import { historicoPatrocinadores } from "@/lib/patrocinio/publico";
 
+import { conRespaldo } from "@/lib/publico/respaldo";
 export const metadata: Metadata = { title: "Inicio" };
 
 function combinarRankingGeneral(reales: FilaTop[], demostracion: FilaTop[]): FilaTop[] {
@@ -30,40 +31,40 @@ function combinarRankingGeneral(reales: FilaTop[], demostracion: FilaTop[]): Fil
 
 export default async function PaginaInicio() {
   const [datos, noticias] = await Promise.all([
-    cargarDatosHome(),
-    listarNoticias({ limite: 3 }),
+    conRespaldo("home", cargarDatosHome, DATOS_HOME_VACIOS),
+    listarNoticias({ limite: 3 }).catch(() => []),
   ]);
 
   const usarDatosDemo = process.env.NODE_ENV === "development" && process.env.NEXT_PUBLIC_DATOS_DEMO === "1";
   const pruebaReal = datos.proxima;
   const prueba = usarDatosDemo ? PRUEBA_DEMO : pruebaReal;
-  const historialPatrocinadoresVista = await historicoPatrocinadores();
+  const historialPatrocinadoresVista = await conRespaldo("historico de patrocinadores (home)", historicoPatrocinadores, []);
 
   const calendario = usarDatosDemo
     ? [
-        ...datos.calendario,
-        ...PRUEBAS_DEMO.filter((demo) => !datos.calendario.some((real) => real.id === demo.id)).slice(
-          0,
-          Math.max(0, 6 - datos.calendario.length)
-        ),
-      ]
+      ...datos.calendario,
+      ...PRUEBAS_DEMO.filter((demo) => !datos.calendario.some((real) => real.id === demo.id)).slice(
+        0,
+        Math.max(0, 6 - datos.calendario.length)
+      ),
+    ]
     : datos.calendario;
   const ranking = usarDatosDemo
     ? CATEGORIAS.reduce(
-        (vista, categoria) => {
-          const real = datos.ranking[categoria] ?? [];
-          const muestras = RANKING_DEMO[categoria]
-            .slice(real.length)
-            .map((fila, index) => ({ ...fila, posicion: real.length + index + 1 }));
-          vista[categoria] = [...real, ...muestras].slice(0, 5);
-          return vista;
-        },
-        {} as Record<Categoria, (typeof RANKING_DEMO)[Categoria]>
-      )
+      (vista, categoria) => {
+        const real = datos.ranking[categoria] ?? [];
+        const muestras = RANKING_DEMO[categoria]
+          .slice(real.length)
+          .map((fila, index) => ({ ...fila, posicion: real.length + index + 1 }));
+        vista[categoria] = [...real, ...muestras].slice(0, 5);
+        return vista;
+      },
+      {} as Record<Categoria, (typeof RANKING_DEMO)[Categoria]>
+    )
     : datos.ranking;
   const rankingGeneral = usarDatosDemo
-      ? combinarRankingGeneral(datos.rankingGeneral, RANKING_GENERAL_DEMO)
-      : datos.rankingGeneral;
+    ? combinarRankingGeneral(datos.rankingGeneral, RANKING_GENERAL_DEMO)
+    : datos.rankingGeneral;
   const noticiasVista = usarDatosDemo
     ? [...noticias, ...NOTICIAS_DEMO].slice(0, 3)
     : noticias;

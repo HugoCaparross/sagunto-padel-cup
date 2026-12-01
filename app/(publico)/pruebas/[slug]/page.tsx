@@ -9,7 +9,7 @@ import {
   ETIQUETAS_CATEGORIA,
   ETIQUETAS_ESTADO_PRUEBA,
 } from "@/lib/constantes";
-import { euros, fechaLarga, fechaRangoPrueba } from "@/lib/formato";
+import { euros, fechaRangoPrueba } from "@/lib/formato";
 import { formatoFechaInscripcion } from "@/lib/pruebas/fechas-clave";
 import {
   cargarPartidosPublicos,

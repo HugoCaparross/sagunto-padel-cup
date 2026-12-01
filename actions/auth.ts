@@ -63,7 +63,7 @@ export async function registrarse(entrada: unknown): Promise<AccionAuth> {
         password: d.password,
         options: {
             data: { nombre: d.nombre },
-            emailRedirectTo: `${SITE()}/auth/confirmar?next=/onboarding`,
+            emailRedirectTo: `${SITE()}/confirmar?next=/onboarding`,
         },
     });
 
@@ -89,7 +89,7 @@ export async function recuperarContrasena(entrada: unknown): Promise<AccionAuth>
 
     const supabase = await crearClienteServidor();
     await supabase.auth.resetPasswordForEmail(parseo.data.email, {
-        redirectTo: `${SITE()}/auth/confirmar?next=/nueva-contrasena`,
+        redirectTo: `${SITE()}/confirmar?next=/nueva-contrasena`,
     });
 
     return { ok: true, destino: "/verificar?tipo=recuperar" };

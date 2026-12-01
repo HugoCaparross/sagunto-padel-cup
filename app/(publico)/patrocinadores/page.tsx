@@ -3,10 +3,11 @@ import Link from "next/link";
 import LogoPatrocinador from "@/components/patrocinio/LogoPatrocinador";
 import { patrocinadoresActivos } from "@/lib/patrocinio/publico";
 
+import { conRespaldo } from "@/lib/publico/respaldo";
 export const metadata: Metadata = { title: "Patrocinadores" };
 
 export default async function PaginaPatrocinadores() {
-  const patrocinadores = await patrocinadoresActivos();
+  const patrocinadores = await conRespaldo("patrocinadores", patrocinadoresActivos, []);
   const institucionales = patrocinadores.filter((p) => p.tipo === "institucional");
   const comerciales = patrocinadores.filter((p) => p.tipo === "comercial");
 

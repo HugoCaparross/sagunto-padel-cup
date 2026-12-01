@@ -1,5 +1,15 @@
 @import "tailwindcss";
 
+/* Iconos (Material Symbols Rounded), autoalojados para no depender de Google Fonts.
+   Subconjunto: ejes FILL 0-1, wght 400-500, opsz 20-24, caracteres ASCII. */
+@font-face {
+    font-family: "Material Symbols Rounded";
+    src: url("/fonts/material-symbols-rounded.woff2") format("woff2");
+    font-style: normal;
+    font-weight: 400 500;
+    font-display: block;
+}
+
 /* =========================================================
    PALETA OFICIAL SAGUNTO PADEL CUP
    Principales: coral, azul marino, verde salvia, gris claro
@@ -981,6 +991,7 @@ body:has(.site-content [data-homepage="true"]) .site-header {
 .spc-header {
     width: 100%;
     z-index: 100;
+    background: rgb(13 27 42 / 96%);
     border-bottom: 1px solid rgb(255 255 255 / 10%);
     transition:
         background-color 250ms ease,
@@ -1400,5 +1411,18 @@ body:has(.site-content [data-homepage="true"]) .site-header {
     .spc-header *::after {
         transition-duration: .01ms !important;
         animation-duration: .01ms !important;
+    }
+}
+
+/* CABECERA EN MÓVIL: el botón de sesión queda en icono para que quepa el menú */
+
+@media (max-width: 480px) {
+    .spc-header-login {
+        width: 46px;
+        padding: 0;
+    }
+
+    .spc-header-login>span:not(.google-icon) {
+        display: none;
     }
 }

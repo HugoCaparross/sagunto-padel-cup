@@ -1,23 +1,47 @@
-
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import GoogleIcon from "@/components/ui/GoogleIcon";
 import Logo from "@/components/brand/Logo";
 import MobileMenu from "@/components/layout/MobileMenu";
 import NavPrincipal from "@/components/layout/NavPrincipal";
+import { crearClienteNavegador } from "@/lib/supabase/client";
 
 type Props = {
-    logueado: boolean;
-    accionSalir: () => Promise<void>;
+    // Si la página ya conoce la sesión (áreas de jugador), se pasa desde el servidor.
+    // Si no se pasa (páginas públicas estáticas), se detecta en el navegador.
+    logueado?: boolean;
+    accionSalir?: () => Promise<void>;
 };
 
 export default function SiteHeaderClient({
-    logueado,
+    logueado: logueadoServidor,
     accionSalir,
 }: Props) {
+    const router = useRouter();
     const [scrolled, setScrolled] = useState(false);
+    const [logueadoNavegador, setLogueadoNavegador] = useState(false);
+    const logueado = logueadoServidor ?? logueadoNavegador;
+
+    useEffect(() => {
+        if (logueadoServidor !== undefined) return;
+
+        const cliente = crearClienteNavegador();
+        cliente.auth.getUser().then(({ data }) => setLogueadoNavegador(Boolean(data.user)));
+        const { data: suscripcion } = cliente.auth.onAuthStateChange((_evento, sesion) => {
+            setLogueadoNavegador(Boolean(sesion?.user));
+        });
+
+        return () => suscripcion.subscription.unsubscribe();
+    }, [logueadoServidor]);
+
+    async function salirEnNavegador() {
+        await crearClienteNavegador().auth.signOut();
+        router.push("/");
+        router.refresh();
+    }
 
     useEffect(() => {
         const actualizar = () => {
@@ -87,7 +111,7 @@ export default function SiteHeaderClient({
 
                     <MobileMenu
                         logueado={logueado}
-                        accionSalir={accionSalir}
+                        accionSalir={accionSalir ?? salirEnNavegador}
                     />
                 </div>
             </div>

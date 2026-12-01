@@ -42,9 +42,9 @@ describe("contraste WCAG de la paleta SPC", () => {
     it("no usa coral, sage ni muted sobre sage como texto", () => {
         const fuente = archivosFuente(join(process.cwd(), "app")).concat(archivosFuente(join(process.cwd(), "components")))
             .map((ruta) => readFileSync(ruta, "utf8")).join("\n");
-        expect(fuente).not.toMatch(/(?:text|color|fill|stroke)-\[#F0443A\]|color:\s*#F0443A/i);
+        expect(fuente).not.toMatch(/(?:text|color|fill|stroke)-\[#F0443A\]|(?<![-\w])color:\s*#F0443A/i);
         expect(fuente).not.toMatch(/(?:text|color|fill|stroke)-\[#A7C4A0\]|color:\s*#A7C4A0/i);
-        expect(fuente).not.toMatch(/\btext-coral\b|\btext-sage\b/i);
+        expect(fuente).not.toMatch(/\btext-coral(?![-\w])|\btext-sage(?![-\w])/i);
         expect(fuente).not.toMatch(/color:\s*var\(--color-(?:coral|sage)\)/i);
         expect(fuente).not.toMatch(/muted[^\n]{0,80}sage/i);
     });

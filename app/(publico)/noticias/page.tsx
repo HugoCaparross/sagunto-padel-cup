@@ -8,6 +8,7 @@ import {
   type CategoriaNoticia,
 } from "@/lib/validadores/noticias";
 
+import { conRespaldo } from "@/lib/publico/respaldo";
 export const metadata: Metadata = { title: "Noticias" };
 
 type Props = {
@@ -21,7 +22,7 @@ export default async function PaginaNoticias({ searchParams }: Props) {
     ? (categoria as CategoriaNoticia)
     : undefined;
 
-  const noticias = await listarNoticias({ categoria: activa, limite: 50 });
+  const noticias = await conRespaldo("noticias", () => listarNoticias({ categoria: activa, limite: 50 }), []);
 
   return (
     <main className="container space-y-10 py-12">

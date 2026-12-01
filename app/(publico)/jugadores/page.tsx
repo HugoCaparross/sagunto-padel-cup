@@ -4,6 +4,7 @@ import { CATEGORIAS, ETIQUETAS_CATEGORIA, type Categoria } from "@/lib/constante
 import { listarJugadoresListado } from "@/lib/jugadores/listado";
 import AvatarJugador from "@/components/ui/AvatarJugador";
 
+import { conRespaldo } from "@/lib/publico/respaldo";
 export const metadata: Metadata = { title: "Jugadores" };
 
 type Props = {
@@ -14,7 +15,7 @@ const NIVELES_MINIMOS = [0, 5, 10, 20, 30, 40];
 
 export default async function PaginaJugadores({ searchParams }: Props) {
   const sp = await searchParams;
-  const todos = await listarJugadoresListado();
+  const todos = await conRespaldo("jugadores", listarJugadoresListado, []);
 
   const q = (sp.q ?? "").trim().toLowerCase();
   const categoria = (CATEGORIAS as readonly string[]).includes(sp.categoria ?? "")
@@ -80,10 +81,10 @@ export default async function PaginaJugadores({ searchParams }: Props) {
                   <div className="flex items-center gap-3">
                     <AvatarJugador nombre={j.nombre} src={j.fotoUrl} className="h-14 w-14 rounded-full text-lg" sizes="56px" />
                     <div>
-                    <p className="heading-font text-2xl leading-tight">{j.nombre}</p>
-                    <p className="text-sm text-muted">
-                      {j.categoria ? ETIQUETAS_CATEGORIA[j.categoria] : "Sin categoría"}
-                    </p>
+                      <p className="heading-font text-2xl leading-tight">{j.nombre}</p>
+                      <p className="text-sm text-muted">
+                        {j.categoria ? ETIQUETAS_CATEGORIA[j.categoria] : "Sin categoría"}
+                      </p>
                     </div>
                   </div>
                   <span className="badge badge-marca">Nivel {j.nivel}</span>

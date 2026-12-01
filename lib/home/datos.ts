@@ -51,6 +51,18 @@ export type DatosHome = {
     cifras: Cifras;
 };
 
+/** Datos vacíos para que la home se muestre aunque falle la base de datos. */
+export const DATOS_HOME_VACIOS: DatosHome = {
+    temporada: null,
+    proxima: null,
+    calendario: [],
+    ranking: Object.fromEntries(
+        CATEGORIAS.map((categoria) => [categoria, [] as FilaTop[]])
+    ) as Record<Categoria, FilaTop[]>,
+    rankingGeneral: [],
+    cifras: { jugadores: 0, parejas: 0, pruebas: 0, categorias: 0 },
+};
+
 type PruebaFila = {
     id: string;
     slug: string;
