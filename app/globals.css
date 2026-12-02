@@ -1,14 +1,5 @@
 @import "tailwindcss";
 
-/* Iconos (Material Symbols Rounded), autoalojados para no depender de Google Fonts.
-   Subconjunto: ejes FILL 0-1, wght 400-500, opsz 20-24, caracteres ASCII. */
-@font-face {
-    font-family: "Material Symbols Rounded";
-    src: url("/fonts/material-symbols-rounded.woff2") format("woff2");
-    font-style: normal;
-    font-weight: 400 500;
-    font-display: block;
-}
 
 /* =========================================================
    PALETA OFICIAL SAGUNTO PADEL CUP
@@ -47,6 +38,7 @@
     --color-warning-bg: #FFF4DE;
     --color-danger: #C73535;
     --color-danger-bg: #FDECEC;
+    --color-error-texto: #C73535;
     --color-info: #2767B1;
     --color-info-bg: #EAF2FC;
 
@@ -148,28 +140,16 @@
 }
 
 .google-icon {
-    display: inline-grid;
+    display: inline-block;
     flex: 0 0 auto;
-    place-items: center;
-    font-family: "Material Symbols Rounded";
+    width: 1em;
+    height: 1em;
     font-size: 1.25rem;
-    font-style: normal;
-    font-weight: 400;
-    letter-spacing: normal;
-    line-height: 1;
-    text-transform: none;
-    white-space: nowrap;
-    word-wrap: normal;
-    direction: ltr;
-    -webkit-font-feature-settings: "liga";
-    -webkit-font-smoothing: antialiased;
-    font-feature-settings: "liga";
-    font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24;
+    vertical-align: middle;
+    color: inherit;
 }
 
-.google-icon-filled {
-    font-variation-settings: "FILL" 1, "wght" 500, "GRAD" 0, "opsz" 24;
-}
+
 
 @media (max-width: 767.98px) {
     :root {
@@ -272,23 +252,6 @@
    COMPONENTES BASE
    ========================================================= */
 @layer components {
-    .container {
-        width: min(calc(100% - 2rem), 1200px);
-        margin-inline: auto;
-    }
-
-    @media (min-width: 768px) {
-        .container {
-            width: min(calc(100% - 4rem), 1200px);
-        }
-    }
-
-    @media (min-width: 1280px) {
-        .container {
-            width: min(calc(100% - 6rem), 1200px);
-        }
-    }
-
     .heading-font {
         font-family: var(--font-heading);
         font-weight: 700;
@@ -731,6 +694,16 @@ body:has(.site-content [data-homepage="true"]) .site-header {
 
 .seccion-oscura {
     background: var(--color-navy);
+    color: var(--color-blanco);
+}
+
+/* Rejilla sutil sobre fondo oscuro: para CTA y cabeceras de impacto */
+.fondo-rejilla {
+    background-color: var(--color-navy);
+    background-image:
+        linear-gradient(rgb(255 255 255 / 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgb(255 255 255 / 0.05) 1px, transparent 1px);
+    background-size: 48px 48px;
     color: var(--color-blanco);
 }
 
