@@ -9,7 +9,8 @@ import { obtenerRankingsPublicos } from "@/lib/ranking/publico";
 import { hoyEnMadrid } from "@/lib/ranking/cargar";
 import s from "./page.module.css";
 
-import { conRespaldo } from "@/lib/publico/respaldo";
+import { cargarPublico } from "@/lib/publico/cargar";
+import AvisoCarga from "@/components/ui/AvisoCarga";
 export const metadata: Metadata = {
   title: "Ranking",
   description: "Consulta los puntos acumulados por cada jugador en los últimos 12 meses.",
@@ -30,11 +31,10 @@ export default async function PaginaRanking({ searchParams }: Props) {
   const sp = await searchParams;
   const hoy = hoyEnMadrid();
   const corteSolicitado = fechaValida(sp.corte) && sp.corte <= hoy ? sp.corte : hoy;
-  const rankings = await conRespaldo(
-    "ranking",
-    () => obtenerRankingsPublicos(corteSolicitado),
-    Object.fromEntries(CATEGORIAS.map((c) => [c, []])) as unknown as Awaited<ReturnType<typeof obtenerRankingsPublicos>>
-  );
+  const resRanking = await cargarPublico("ranking", () => obtenerRankingsPublicos(corteSolicitado));
+  const rankings = resRanking.ok
+    ? resRanking.datos
+    : (Object.fromEntries(CATEGORIAS.map((c) => [c, []])) as unknown as Awaited<ReturnType<typeof obtenerRankingsPublicos>>);
   const categoria: Categoria = (CATEGORIAS as readonly string[]).includes(sp.categoria ?? "")
     ? (sp.categoria as Categoria)
     : CATEGORIAS.find((item) => rankings[item].length > 0) ?? CATEGORIAS[0];
@@ -91,11 +91,17 @@ export default async function PaginaRanking({ searchParams }: Props) {
 
         <div className={s.categoryHeading}>
           <div><span className={s.categoryDot} aria-hidden="true" /><h3>{ETIQUETAS_CATEGORIA[categoria]}</h3></div>
-          <span>{filas.length} {filas.length === 1 ? "jugador" : "jugadores"}</span>
+          {resRanking.ok && <span>{filas.length} {filas.length === 1 ? "jugador" : "jugadores"}</span>}
         </div>
 
-        <PodioRanking filas={filas.slice(0, 3)} />
-        <TablaRankingPublica filas={filas.slice(3)} />
+        {resRanking.ok ? (
+          <>
+            <PodioRanking filas={filas.slice(0, 3)} />
+            <TablaRankingPublica filas={filas.slice(3)} />
+          </>
+        ) : (
+          <AvisoCarga />
+        )}
       </section>
 
       <section className={s.footerCta}>

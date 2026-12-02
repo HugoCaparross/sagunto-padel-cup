@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { invalidarRanking } from "@/lib/ranking/invalidar";
 import { z } from "zod";
 import { exigirOrganizador } from "@/lib/auth/organizador";
 import { registrarAuditoria } from "@/lib/auditoria";
@@ -181,6 +182,7 @@ export async function cambiarRol(entrada: unknown): Promise<AccionAjustes> {
 
         revalidatePath("/admin/ajustes");
         revalidatePath("/admin/jugadores");
+        await invalidarRanking();
         return { ok: true };
     } catch (e) {
         return { ok: false, error: e instanceof Error ? e.message : "Error inesperado" };

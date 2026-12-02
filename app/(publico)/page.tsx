@@ -19,7 +19,8 @@ import {
 } from "@/lib/home/datos-demo";
 import { historicoPatrocinadores } from "@/lib/patrocinio/publico";
 
-import { conRespaldo } from "@/lib/publico/respaldo";
+import { cargarPublico } from "@/lib/publico/cargar";
+import AvisoCarga from "@/components/ui/AvisoCarga";
 export const metadata: Metadata = { title: "Inicio" };
 
 function combinarRankingGeneral(reales: FilaTop[], demostracion: FilaTop[]): FilaTop[] {
@@ -30,15 +31,18 @@ function combinarRankingGeneral(reales: FilaTop[], demostracion: FilaTop[]): Fil
 }
 
 export default async function PaginaInicio() {
-  const [datos, noticias] = await Promise.all([
-    conRespaldo("home", cargarDatosHome, DATOS_HOME_VACIOS),
-    listarNoticias({ limite: 3 }).catch(() => []),
+  const [resHome, resNoticias] = await Promise.all([
+    cargarPublico("home", cargarDatosHome),
+    cargarPublico("noticias de la home", () => listarNoticias({ limite: 3 })),
   ]);
+  const datos = resHome.ok ? resHome.datos : DATOS_HOME_VACIOS;
+  const noticias = resNoticias.ok ? resNoticias.datos : [];
 
   const usarDatosDemo = process.env.NODE_ENV === "development" && process.env.NEXT_PUBLIC_DATOS_DEMO === "1";
   const pruebaReal = datos.proxima;
   const prueba = usarDatosDemo ? PRUEBA_DEMO : pruebaReal;
-  const historialPatrocinadoresVista = await conRespaldo("historico de patrocinadores (home)", historicoPatrocinadores, []);
+  const resHistorial = await cargarPublico("historico de patrocinadores (home)", historicoPatrocinadores);
+  const historialPatrocinadoresVista = resHistorial.ok ? resHistorial.datos : [];
 
   const calendario = usarDatosDemo
     ? [
@@ -72,6 +76,14 @@ export default async function PaginaInicio() {
 
   return (
     <main className="pb-24 lg:pb-0" data-homepage="true">
+      {!resHome.ok && (
+        <div className="container pt-6">
+          <AvisoCarga
+            titulo="Algunos datos no están disponibles"
+            texto="No hemos podido cargar el calendario ni el ranking. Vuelve a intentarlo en unos minutos."
+          />
+        </div>
+      )}
       <Hero
         temporada={datos.temporada}
         proxima={prueba}

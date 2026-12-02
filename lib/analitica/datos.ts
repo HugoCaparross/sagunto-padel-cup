@@ -1,5 +1,6 @@
 import { ESTADOS_QUE_OCUPAN_PLAZA, type Categoria } from "@/lib/constantes";
 import { crearClienteAdmin } from "@/lib/supabase/server";
+import { leerTodas } from "@/lib/supabase/paginar";
 
 export type PuntoSemanal = { semana: string; inscripciones: number };
 export type PuntoParticipacion = { prueba: string; parejas: number; jugadores: number };
@@ -59,23 +60,26 @@ type PruebaFila = { id: string; nombre: string; fecha_inicio: string; es_master:
 export async function cargarAnalitica(): Promise<DatosAnalitica> {
     const admin = crearClienteAdmin();
 
-    const [pruebasRes, inscRes, perfilesRes] = await Promise.all([
-        admin
-            .from("pruebas")
-            .select("id, nombre, fecha_inicio, es_master")
-            .order("fecha_inicio", { ascending: true }),
-        admin
-            .from("inscripciones")
-            .select("id, prueba_id, categoria, estado, created_at, jugador_1, jugador_2"),
+    const [pruebas, todas, perfilesRes] = await Promise.all([
+        leerTodas<PruebaFila>("pruebas", (desde, hasta) =>
+            admin
+                .from("pruebas")
+                .select("id, nombre, fecha_inicio, es_master")
+                .order("fecha_inicio", { ascending: true })
+                .order("id", { ascending: true })
+                .range(desde, hasta)
+        ),
+        leerTodas<InscripcionFila>("inscripciones", (desde, hasta) =>
+            admin
+                .from("inscripciones")
+                .select("id, prueba_id, categoria, estado, created_at, jugador_1, jugador_2")
+                .order("id", { ascending: true })
+                .range(desde, hasta)
+        ),
         admin.from("perfiles").select("id", { count: "exact", head: true }),
     ]);
 
-    if (pruebasRes.error) throw new Error(pruebasRes.error.message);
-    if (inscRes.error) throw new Error(inscRes.error.message);
     if (perfilesRes.error) throw new Error(perfilesRes.error.message);
-
-    const pruebas = (pruebasRes.data ?? []) as PruebaFila[];
-    const todas = (inscRes.data ?? []) as InscripcionFila[];
     const validas = todas.filter((i) => i.estado !== "retirada");
     const activas = validas.filter((i) => (ESTADOS_QUE_OCUPAN_PLAZA as readonly string[]).includes(i.estado));
 

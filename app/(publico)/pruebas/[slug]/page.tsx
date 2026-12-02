@@ -56,7 +56,7 @@ export default async function PaginaPrueba({ params }: Props) {
           )}
         </div>
 
-        <h1 className="heading-font text-6xl">{prueba.nombre}</h1>
+        <h1 className="heading-font break-words text-4xl sm:text-6xl">{prueba.nombre}</h1>
 
         <dl className="grid gap-4 text-sm sm:grid-cols-2 lg:grid-cols-4">
           <div>

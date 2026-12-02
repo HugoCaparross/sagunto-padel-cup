@@ -13,6 +13,7 @@ export default function MobileMenu({ logueado, accionSalir }: Props) {
     const trigger = useRef<HTMLButtonElement>(null);
     const primerEnlace = useRef<HTMLAnchorElement>(null);
     const cerrar = useRef<HTMLButtonElement>(null);
+    const nav = useRef<HTMLElement>(null);
 
     useEffect(() => {
         if (!abierto) return;
@@ -21,6 +22,33 @@ export default function MobileMenu({ logueado, accionSalir }: Props) {
             if (event.key === "Escape") {
                 setAbierto(false);
                 trigger.current?.focus();
+                return;
+            }
+            if (event.key === "Tab") {
+                // Mientras el menú está abierto, el foco no sale de él.
+                const contenedor = nav.current;
+                if (!contenedor) return;
+                const enfocables = Array.from(
+                    contenedor.querySelectorAll<HTMLElement>(
+                        'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+                    )
+                );
+                if (enfocables.length === 0) return;
+                const primero = enfocables[0];
+                const ultimo = enfocables[enfocables.length - 1];
+                const activo = document.activeElement;
+                const dentro = activo instanceof Node && contenedor.contains(activo);
+
+                if (!dentro) {
+                    event.preventDefault();
+                    (event.shiftKey ? ultimo : primero).focus();
+                } else if (event.shiftKey && activo === primero) {
+                    event.preventDefault();
+                    ultimo.focus();
+                } else if (!event.shiftKey && activo === ultimo) {
+                    event.preventDefault();
+                    primero.focus();
+                }
             }
         }
         document.addEventListener("keydown", manejarTecla);
@@ -40,7 +68,7 @@ export default function MobileMenu({ logueado, accionSalir }: Props) {
                 <span className={`block h-0.5 w-6 bg-white transition ${abierto ? "-translate-y-2 -rotate-45" : ""}`} />
             </button>
 
-            {abierto && <nav id="menu-movil" aria-label="Menú móvil" className="fixed inset-x-0 bottom-0 top-[var(--header-height)] z-50 overflow-y-auto bg-navy px-6 py-8 text-white">
+            {abierto && <nav ref={nav} id="menu-movil" aria-label="Menú móvil" className="fixed inset-x-0 bottom-0 top-[var(--header-height)] z-50 overflow-y-auto bg-navy px-6 py-8 text-white">
                 <div className="mb-6 flex items-center justify-between">
                     <span className="text-sm font-semibold uppercase tracking-wider text-white/60">Navegación</span>
                     <button ref={cerrar} type="button" onClick={cerrarMenu} className="rounded-full border border-white/20 px-4 py-2 text-sm font-semibold transition hover:bg-white/10">Cerrar</button>

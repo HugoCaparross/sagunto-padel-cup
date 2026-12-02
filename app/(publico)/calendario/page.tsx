@@ -16,7 +16,8 @@ import { listarPruebasPublicas } from "@/lib/pruebas/publico";
 import CalendarBrowser from "./CalendarBrowser";
 import "./page.module.css";
 
-import { conRespaldo } from "@/lib/publico/respaldo";
+import { cargarPublico } from "@/lib/publico/cargar";
+import AvisoCarga from "@/components/ui/AvisoCarga";
 export const metadata = {
   title: "Calendario | Sagunto Padel Cup",
   description:
@@ -24,10 +25,12 @@ export const metadata = {
 };
 
 export default async function CalendarioPage() {
-  const [pruebas, usuarioId] = await Promise.all([
-    conRespaldo("calendario", listarPruebasPublicas, []),
+  const [resPruebas, usuarioId] = await Promise.all([
+    cargarPublico("calendario", listarPruebasPublicas),
     usuarioActual(),
   ]);
+  const cargaOk = resPruebas.ok;
+  const pruebas = resPruebas.ok ? resPruebas.datos : [];
 
   const sesionIniciada = usuarioId !== null;
   const abiertas = pruebas.filter((p) => p.estado === "abierta").length;
@@ -72,26 +75,26 @@ export default async function CalendarioPage() {
         <section className="spc-calendar-stats" aria-label="Resumen de temporada">
           <div className="spc-calendar-stat">
             <Trophy size={19} aria-hidden="true" />
-            <strong>{pruebas.length}</strong>
+            <strong>{cargaOk ? pruebas.length : "—"}</strong>
             <span>Pruebas en calendario</span>
           </div>
 
           <div className="spc-calendar-stat">
             <CalendarDays size={19} aria-hidden="true" />
-            <strong>{abiertas}</strong>
+            <strong>{cargaOk ? abiertas : "—"}</strong>
             <span>Inscripciones abiertas</span>
           </div>
 
           <div className="spc-calendar-stat">
             <Clock3 size={19} aria-hidden="true" />
-            <strong>{finalizadas}</strong>
+            <strong>{cargaOk ? finalizadas : "—"}</strong>
             <span>Pruebas finalizadas</span>
           </div>
 
           <div className="spc-calendar-stat spc-calendar-stat--next">
             <span>PRÓXIMA CITA</span>
             <strong>
-              {proxima
+              {!cargaOk ? "—" : proxima
                 ? fechaRangoPrueba(proxima.fechaInicio, proxima.fechaFin)
                 : "Próximamente"}
             </strong>
@@ -108,7 +111,7 @@ export default async function CalendarioPage() {
             </div>
           </div>
 
-          <CalendarBrowser pruebas={pruebas} />
+          {cargaOk ? <CalendarBrowser pruebas={pruebas} /> : <AvisoCarga />}
         </section>
 
         {/* CUENTA DE JUGADOR */}

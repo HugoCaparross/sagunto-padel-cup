@@ -6,6 +6,7 @@ import { enviarContacto } from "@/actions/contacto";
 import type { TipoContacto } from "@/lib/validadores/contacto";
 import Aviso from "@/components/ui/Aviso";
 import Boton from "@/components/ui/Boton";
+import { ejecutarAccion } from "@/lib/cliente/ejecutar";
 
 type Props = { logueado: boolean; tipoInicial?: TipoContacto };
 
@@ -22,14 +23,14 @@ export default function FormularioContacto({ logueado, tipoInicial = "consulta" 
         setEnviado(false);
 
         startTransition(async () => {
-            const res = await enviarContacto({
+            const res = await ejecutarAccion(() => enviarContacto({
                 tipo: f.get("tipo"),
                 nombre: f.get("nombre"),
                 email: f.get("email"),
                 mensaje: f.get("mensaje"),
                 consentimiento: f.get("consentimiento") === "on",
                 web: f.get("web") ?? "",
-            });
+            }));
 
             if (res.ok) {
                 setEnviado(true);

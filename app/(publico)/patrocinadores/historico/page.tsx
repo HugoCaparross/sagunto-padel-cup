@@ -4,11 +4,13 @@ import LogoPatrocinador from "@/components/patrocinio/LogoPatrocinador";
 import { fechaLarga } from "@/lib/formato";
 import { historicoPatrocinadores } from "@/lib/patrocinio/publico";
 
-import { conRespaldo } from "@/lib/publico/respaldo";
+import { cargarPublico } from "@/lib/publico/cargar";
+import AvisoCarga from "@/components/ui/AvisoCarga";
 export const metadata: Metadata = { title: "Histórico de patrocinadores" };
 
 export default async function PaginaHistorico() {
-  const historico = await conRespaldo("historico de patrocinadores", historicoPatrocinadores, []);
+  const resHistorico = await cargarPublico("historico de patrocinadores", historicoPatrocinadores);
+  const historico = resHistorico.ok ? resHistorico.datos : [];
 
   return (
     <main className="container space-y-12 py-12">
@@ -20,7 +22,9 @@ export default async function PaginaHistorico() {
         <p className="text-lg text-[var(--color-muted)]">Patrocinadores de cada prueba del circuito.</p>
       </header>
 
-      {historico.length === 0 ? (
+      {!resHistorico.ok ? (
+        <AvisoCarga />
+      ) : historico.length === 0 ? (
         <p className="text-sm text-[var(--color-muted)]">Todavía no hay histórico.</p>
       ) : (
         historico.map(({ prueba, patrocinadores }) => (

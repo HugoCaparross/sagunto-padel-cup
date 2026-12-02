@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { actualizarDatosDeportivos } from "@/actions/estadisticas";
 import { actualizarPerfil } from "@/actions/perfil";
 import { TALLAS } from "@/lib/validadores/auth";
+import { ejecutarAccion } from "@/lib/cliente/ejecutar";
 
 type Props = {
     inicial: {
@@ -51,23 +52,23 @@ export default function FormularioPerfil({ inicial }: Props) {
         setMensaje(null);
 
         startTransition(async () => {
-            const perfil = await actualizarPerfil({
+            const perfil = await ejecutarAccion(() => actualizarPerfil({
                 nombre: String(f.get("nombre") ?? ""),
                 tallaCamiseta: talla === "" ? null : (talla as (typeof TALLAS)[number]),
                 visibilidadPublica: f.get("visibilidad") === "on",
                 consentimientoImagen: f.get("imagen") === "on",
-            });
+            }));
             if (!perfil.ok) {
                 setMensaje({ tipo: "error", texto: perfil.error });
                 return;
             }
 
-            const deportivos = await actualizarDatosDeportivos({
+            const deportivos = await ejecutarAccion(() => actualizarDatosDeportivos({
                 ladoPista: lado === "" ? null : (lado as "derecha" | "izquierda" | "ambos"),
                 manoHabil: mano === "" ? null : (mano as "diestra" | "zurda"),
                 pala: pala === "" ? null : pala,
                 otros: parseOtros(String(f.get("otros") ?? "")),
-            });
+            }));
             if (!deportivos.ok) {
                 setMensaje({ tipo: "error", texto: deportivos.error });
                 return;

@@ -2,6 +2,7 @@
 
 import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
+import { invalidarRanking } from "@/lib/ranking/invalidar";
 import { z } from "zod";
 import {
     CATEGORIAS,
@@ -486,6 +487,7 @@ export async function generarFaseGrupos(entrada: unknown): Promise<AccionCuadros
         if (!creado.ok) return creado;
 
         revalidatePath("/admin/pruebas");
+        await invalidarRanking();
         return { ok: true, partidos: creado.partidos, avisos: [] };
     } catch (e) {
         return { ok: false, error: e instanceof Error ? e.message : "Error inesperado" };
@@ -565,6 +567,7 @@ export async function rehacerCategoria(entrada: unknown): Promise<AccionCuadros>
         if (errorAuditoria) return { ok: false, error: errorAuditoria };
 
         revalidatePath("/admin/pruebas");
+        await invalidarRanking();
         return { ok: true, partidos: creado.partidos, avisos: [] };
     } catch (e) {
         return { ok: false, error: e instanceof Error ? e.message : "Error inesperado" };
@@ -674,6 +677,7 @@ export async function guardarGrupos(entrada: unknown): Promise<AccionCuadros> {
         if (errorAuditoria) return { ok: false, error: errorAuditoria };
 
         revalidatePath("/admin/pruebas");
+        await invalidarRanking();
         return {
             ok: true,
             partidos: filas.length,
@@ -749,6 +753,7 @@ export async function darDeBajaInscripcion(entrada: unknown): Promise<AccionSimp
         if (errorAuditoria) return { ok: false, error: errorAuditoria };
 
         revalidatePath("/admin/pruebas");
+        await invalidarRanking();
         revalidatePath("/admin/inscripciones");
         return { ok: true };
     } catch (e) {
@@ -1056,6 +1061,7 @@ export async function guardarLlaves(entrada: unknown): Promise<AccionCuadros> {
         }
 
         revalidatePath("/admin/pruebas");
+        await invalidarRanking();
         return { ok: true, partidos: todas.length, avisos };
     } catch (e) {
         return { ok: false, error: e instanceof Error ? e.message : "Error inesperado" };
@@ -1100,6 +1106,7 @@ export async function avanzarCuadros(entrada: unknown): Promise<AccionCuadros> {
         }
 
         revalidatePath("/admin/pruebas");
+        await invalidarRanking();
         return { ok: true, partidos: actualizados, avisos: [] };
     } catch (e) {
         return { ok: false, error: e instanceof Error ? e.message : "Error inesperado" };

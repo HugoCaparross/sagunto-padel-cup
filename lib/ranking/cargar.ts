@@ -8,6 +8,7 @@ import {
     type RegistroPartido,
     type RegistroPuntos,
 } from "@/lib/ranking/calcular";
+import { ErrorLectura, leerTodas } from "@/lib/supabase/paginar";
 
 // Ranking público: cada fila es un jugador.
 // Si el jugador no tiene visibilidad pública, el nombre queda oculto.
@@ -71,22 +72,6 @@ export type DatosRanking = {
     >;
 };
 
-function leer<T>(
-    nombre: string,
-    resultado: {
-        data: unknown[] | null;
-        error: { message: string } | null;
-    }
-): T[] {
-    if (resultado.error) {
-        throw new Error(
-            `Error leyendo ${nombre}: ${resultado.error.message}`
-        );
-    }
-
-    return (resultado.data ?? []) as T[];
-}
-
 // Lee las tablas del circuito y devuelve los registros por jugador.
 // El Máster Final no computa para el ranking de temporada salvo que se pida.
 export async function cargarDatosRanking(
@@ -97,12 +82,17 @@ export async function cargarDatosRanking(
 
     const pruebas = new Map<string, FilaPrueba>();
 
-    for (const p of leer<FilaPrueba>(
+    const filasPruebas = await leerTodas<FilaPrueba>(
         "pruebas",
-        await supabase
-            .from("pruebas")
-            .select("id, fecha_fin, es_master")
-    )) {
+        (desde, hasta) =>
+            supabase
+                .from("pruebas")
+                .select("id, fecha_fin, es_master")
+                .order("id")
+                .range(desde, hasta)
+    );
+
+    for (const p of filasPruebas) {
         if (incluirMaster || !p.es_master) {
             pruebas.set(p.id, p);
         }
@@ -111,12 +101,17 @@ export async function cargarDatosRanking(
     // Inscripción -> jugadores que la forman.
     const jugadoresDeInscripcion = new Map<string, string[]>();
 
-    for (const i of leer<FilaInscripcion>(
+    const filasInscripciones = await leerTodas<FilaInscripcion>(
         "inscripciones",
-        await supabase
-            .from("inscripciones")
-            .select("id, jugador_1, jugador_2")
-    )) {
+        (desde, hasta) =>
+            supabase
+                .from("inscripciones")
+                .select("id, jugador_1, jugador_2")
+                .order("id")
+                .range(desde, hasta)
+    );
+
+    for (const i of filasInscripciones) {
         const jugadores = i.jugador_2
             ? [i.jugador_1, i.jugador_2]
             : [i.jugador_1];
@@ -126,32 +121,45 @@ export async function cargarDatosRanking(
 
     // Perfiles de jugadores.
     // No se consulta slug porque no existe en la tabla perfiles.
-    const filasPerfiles = leer<FilaPerfil>(
+    const filasPerfiles = await leerTodas<FilaPerfil>(
         "perfiles",
-        await supabase
-            .from("perfiles")
-            .select("id, nombre, visibilidad_publica")
+        (desde, hasta) =>
+            supabase
+                .from("perfiles")
+                .select("id, nombre, visibilidad_publica")
+                .order("id")
+                .range(desde, hasta)
     );
 
     // Fotografías de perfil.
-    const { data: fotosData, error: errorFotos } = await supabase
-        .from("perfiles")
-        .select(
-            "id, foto_perfil_path, visibilidad_publica, consentimiento_imagen"
-        );
+    // Si la migración de fotos no está aplicada, la columna no existe (42703):
+    // en ese caso el ranking sigue funcionando sin fotos.
+    let fotosData: FilaFotoPerfil[] = [];
 
-    if (errorFotos?.code === "42703") {
-        console.warn(
-            "[ranking] Falta la columna perfiles.foto_perfil_path; aplica la migración de fotos de perfil."
+    try {
+        fotosData = await leerTodas<FilaFotoPerfil>(
+            "fotos de perfil",
+            (desde, hasta) =>
+                supabase
+                    .from("perfiles")
+                    .select(
+                        "id, foto_perfil_path, visibilidad_publica, consentimiento_imagen"
+                    )
+                    .order("id")
+                    .range(desde, hasta)
         );
-    } else if (errorFotos) {
-        throw new Error(
-            `Error leyendo fotos de perfil: ${errorFotos.message}`
-        );
+    } catch (error) {
+        if (error instanceof ErrorLectura && error.codigo === "42703") {
+            console.warn(
+                "[ranking] Falta la columna perfiles.foto_perfil_path; aplica la migración de fotos de perfil."
+            );
+        } else {
+            throw error;
+        }
     }
 
     const rutasFotos = new Map(
-        ((fotosData ?? []) as FilaFotoPerfil[]).map((fila) => [
+        fotosData.map((fila) => [
             fila.id,
             fila,
         ])
@@ -183,14 +191,19 @@ export async function cargarDatosRanking(
     // Puntos: ya vienen por jugador desde puntos_prueba.
     const puntos: RegistroPuntos[] = [];
 
-    for (const f of leer<FilaPuntos>(
+    const filasPuntos = await leerTodas<FilaPuntos>(
         "puntos_prueba",
-        await supabase
-            .from("puntos_prueba")
-            .select(
-                "jugador_id, prueba_id, categoria, ronda, puntos, fecha"
-            )
-    )) {
+        (desde, hasta) =>
+            supabase
+                .from("puntos_prueba")
+                .select(
+                    "jugador_id, prueba_id, categoria, ronda, puntos, fecha"
+                )
+                .order("id")
+                .range(desde, hasta)
+    );
+
+    for (const f of filasPuntos) {
         if (!pruebas.has(f.prueba_id)) continue;
         if (!esCategoria(f.categoria) || !esRonda(f.ronda)) continue;
 
@@ -208,15 +221,20 @@ export async function cargarDatosRanking(
     // cada jugador de la perdedora suma una derrota.
     const partidos: RegistroPartido[] = [];
 
-    for (const p of leer<FilaPartido>(
+    const filasPartidos = await leerTodas<FilaPartido>(
         "partidos",
-        await supabase
-            .from("partidos")
-            .select(
-                "prueba_id, categoria, inscripcion_a, inscripcion_b, ganador_id"
-            )
-            .not("ganador_id", "is", null)
-    )) {
+        (desde, hasta) =>
+            supabase
+                .from("partidos")
+                .select(
+                    "prueba_id, categoria, inscripcion_a, inscripcion_b, ganador_id"
+                )
+                .not("ganador_id", "is", null)
+                .order("id")
+                .range(desde, hasta)
+    );
+
+    for (const p of filasPartidos) {
         const prueba = pruebas.get(p.prueba_id);
 
         if (!prueba || !esCategoria(p.categoria)) continue;

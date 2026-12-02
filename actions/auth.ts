@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
+import { invalidarRanking } from "@/lib/ranking/invalidar";
 import type { z } from "zod";
 import { registrarConsentimiento } from "@/actions/legal";
 import { usuarioActual } from "@/lib/auth/organizador";
@@ -159,6 +160,7 @@ export async function completarOnboarding(entrada: unknown): Promise<AccionAuth>
 
     revalidatePath("/cuenta");
     revalidatePath("/jugadores");
+    await invalidarRanking();
     return { ok: true, destino: "/cuenta" };
 }
 

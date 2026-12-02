@@ -14,6 +14,7 @@ import {
 import { TALLAS } from "@/lib/validadores/auth";
 import Aviso from "@/components/ui/Aviso";
 import Boton from "@/components/ui/Boton";
+import { ejecutarAccion } from "@/lib/cliente/ejecutar";
 
 const CAMPO = "rounded-md border border-[var(--color-border)] bg-white px-3 py-2 text-sm";
 function useEnvio() {
@@ -24,7 +25,7 @@ function useEnvio() {
     function enviar(accion: () => Promise<AccionAuth>) {
         start(async () => {
             setError(null);
-            const res = await accion();
+            const res = await ejecutarAccion(accion);
             if (res.ok) router.push(res.destino);
             else setError(res.error);
         });

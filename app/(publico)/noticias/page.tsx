@@ -8,7 +8,8 @@ import {
   type CategoriaNoticia,
 } from "@/lib/validadores/noticias";
 
-import { conRespaldo } from "@/lib/publico/respaldo";
+import { cargarPublico } from "@/lib/publico/cargar";
+import AvisoCarga from "@/components/ui/AvisoCarga";
 export const metadata: Metadata = { title: "Noticias" };
 
 type Props = {
@@ -22,12 +23,13 @@ export default async function PaginaNoticias({ searchParams }: Props) {
     ? (categoria as CategoriaNoticia)
     : undefined;
 
-  const noticias = await conRespaldo("noticias", () => listarNoticias({ categoria: activa, limite: 50 }), []);
+  const resNoticias = await cargarPublico("noticias", () => listarNoticias({ categoria: activa, limite: 50 }));
+  const noticias = resNoticias.ok ? resNoticias.datos : [];
 
   return (
     <main className="container space-y-10 py-12">
       <header className="space-y-2">
-        <h1 className="heading-font text-6xl">Noticias</h1>
+        <h1 className="heading-font text-5xl sm:text-6xl">Noticias</h1>
         <p className="text-lg text-[var(--color-muted)]">Novedades del circuito, resultados y avisos.</p>
       </header>
 
@@ -53,7 +55,9 @@ export default async function PaginaNoticias({ searchParams }: Props) {
         ))}
       </nav>
 
-      {noticias.length === 0 ? (
+      {!resNoticias.ok ? (
+        <AvisoCarga />
+      ) : noticias.length === 0 ? (
         <p className="rounded-xl bg-white p-6 text-sm text-[var(--color-muted)] ring-1 ring-[var(--color-border)]">
           Todavía no hay noticias en esta categoría.
         </p>

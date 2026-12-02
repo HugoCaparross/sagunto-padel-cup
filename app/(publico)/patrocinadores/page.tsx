@@ -3,11 +3,13 @@ import Link from "next/link";
 import LogoPatrocinador from "@/components/patrocinio/LogoPatrocinador";
 import { patrocinadoresActivos } from "@/lib/patrocinio/publico";
 
-import { conRespaldo } from "@/lib/publico/respaldo";
+import { cargarPublico } from "@/lib/publico/cargar";
+import AvisoCarga from "@/components/ui/AvisoCarga";
 export const metadata: Metadata = { title: "Patrocinadores" };
 
 export default async function PaginaPatrocinadores() {
-  const patrocinadores = await conRespaldo("patrocinadores", patrocinadoresActivos, []);
+  const resPatrocinadores = await cargarPublico("patrocinadores", patrocinadoresActivos);
+  const patrocinadores = resPatrocinadores.ok ? resPatrocinadores.datos : [];
   const institucionales = patrocinadores.filter((p) => p.tipo === "institucional");
   const comerciales = patrocinadores.filter((p) => p.tipo === "comercial");
 
@@ -19,7 +21,9 @@ export default async function PaginaPatrocinadores() {
         <p className="text-lg text-muted">Las entidades que hacen posible el circuito y apoyan el pádel local.</p>
       </header>
 
-      {patrocinadores.length === 0 ? (
+      {!resPatrocinadores.ok ? (
+        <AvisoCarga />
+      ) : patrocinadores.length === 0 ? (
         <p className="card p-6 text-sm text-muted">Todavía no hay patrocinadores activos.</p>
       ) : (
         <div className="space-y-10">

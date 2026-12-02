@@ -1,9 +1,8 @@
-
+import "server-only";
 import type { Categoria } from "@/lib/constantes";
-import { cargarDatosRanking } from "@/lib/ranking/cargar";
-import { crearSlugJugador } from "@/lib/jugadores/slug";
+import type { FiltrosJugadores } from "@/lib/jugadores/filtros";
 import { urlsFirmadasFotos } from "@/lib/jugadores/fotos";
-import { progresoDeJugador } from "@/lib/xp/niveles";
+import { crearClienteAdmin } from "@/lib/supabase/server";
 
 export type JugadorListado = {
     id: string;
@@ -20,122 +19,104 @@ export type JugadorListado = {
     fotoUrl: string | null;
 };
 
-type Acumulado = {
-    puntos: number;
-    pruebas: Set<string>;
-    partidos: number;
-    victorias: number;
-    ultimaFecha: string;
-    ultimaCategoria: Categoria | null;
+export type PaginaJugadores = {
+    items: JugadorListado[];
+    total: number;
+    pagina: number;
+    totalPaginas: number;
 };
 
-function vacio(): Acumulado {
-    return {
-        puntos: 0,
-        pruebas: new Set<string>(),
-        partidos: 0,
-        victorias: 0,
-        ultimaFecha: "",
-        ultimaCategoria: null,
-    };
+type FilaDB = {
+    jugador_id: string;
+    nombre: string;
+    slug: string;
+    categoria: Categoria | null;
+    puntos: number;
+    pruebas: number;
+    partidos: number;
+    porcentaje_victorias: number;
+    nivel: number;
+    tier: string;
+    progreso: number;
+    foto_path: string | null;
+};
+
+const COLUMNAS =
+    "jugador_id, nombre, slug, categoria, puntos, pruebas, partidos, porcentaje_victorias, nivel, tier, progreso, foto_path";
+
+// Escapa los caracteres especiales de LIKE para que la búsqueda sea literal.
+function escaparLike(texto: string): string {
+    return texto.replace(/[\\%_]/g, (c) => `\\${c}`);
 }
 
-// Solo jugadores con perfil público.
-// Incluye el Máster: el historial personal lo cuenta.
-export async function listarJugadoresListado(): Promise<JugadorListado[]> {
-    const datos = await cargarDatosRanking({ incluirMaster: true });
+/**
+ * Directorio de jugadores desde la tabla precalculada.
+ * Filtros, orden y paginación se resuelven en la base de datos.
+ * Si la página pedida no existe, devuelve la última válida.
+ */
+export async function listarJugadoresPagina(opciones: {
+    filtros: FiltrosJugadores;
+    pagina: number;
+    porPagina: number;
+}): Promise<PaginaJugadores> {
+    const admin = crearClienteAdmin();
+    const { filtros, porPagina } = opciones;
+    const q = filtros.q.trim();
 
-    const acum = new Map<string, Acumulado>();
+    const consulta = (pagina: number) => {
+        let c = admin.from("ranking_jugadores").select(COLUMNAS, { count: "exact" });
+        if (q) c = c.ilike("nombre", `%${escaparLike(q)}%`);
+        if (filtros.categoria) c = c.eq("categoria", filtros.categoria);
+        if (filtros.nivel > 0) c = c.gte("nivel", filtros.nivel);
 
-    const obtener = (clave: string): Acumulado => {
-        let a = acum.get(clave);
-
-        if (!a) {
-            a = vacio();
-            acum.set(clave, a);
-        }
-
-        return a;
+        const desde = (pagina - 1) * porPagina;
+        return c
+            .order("nivel", { ascending: false })
+            .order("puntos", { ascending: false })
+            .order("nombre", { ascending: true })
+            .range(desde, desde + porPagina - 1);
     };
 
-    for (const p of datos.puntos) {
-        const a = obtener(p.clave);
+    const pedida = Number.isFinite(opciones.pagina) ? Math.floor(opciones.pagina) : 1;
+    let pagina = Math.max(1, pedida);
 
-        a.puntos += p.puntos;
-        a.pruebas.add(p.pruebaId);
+    let resultado = await consulta(pagina);
+    if (resultado.error) {
+        throw new Error(`No se pudo leer el directorio: ${resultado.error.message}`);
+    }
 
-        if (p.fecha > a.ultimaFecha) {
-            a.ultimaFecha = p.fecha;
-            a.ultimaCategoria = p.categoria;
+    const total = resultado.count ?? 0;
+    const totalPaginas = Math.max(1, Math.ceil(total / porPagina));
+
+    if (pagina > totalPaginas) {
+        pagina = totalPaginas;
+        resultado = await consulta(pagina);
+        if (resultado.error) {
+            throw new Error(`No se pudo leer el directorio: ${resultado.error.message}`);
         }
     }
 
-    for (const p of datos.partidos) {
-        const a = obtener(p.clave);
-
-        a.partidos++;
-
-        if (p.ganado) {
-            a.victorias++;
-        }
-    }
-
-    const salida: JugadorListado[] = [];
-
-    for (const [id, perfil] of datos.perfiles) {
-        if (!perfil.visible) continue;
-
-        const a = acum.get(id) ?? vacio();
-
-        const porcentajeVictorias =
-            a.partidos > 0
-                ? Math.round((a.victorias / a.partidos) * 1000) / 10
-                : 0;
-
-        const nivel = progresoDeJugador({
-            puntosHistoricos: a.puntos,
-            pruebasJugadas: a.pruebas.size,
-            partidos: a.partidos,
-            porcentajeVictorias,
-        });
-
-        salida.push({
-            id,
-            slug: crearSlugJugador(perfil.nombre, id),
-            nombre: perfil.nombre || "Jugador",
-            fotoUrl: null,
-            categoria: a.ultimaCategoria,
-            puntos: a.puntos,
-            pruebas: a.pruebas.size,
-            partidos: a.partidos,
-            porcentajeVictorias,
-            nivel: nivel.nivel,
-            tier: nivel.tier,
-            progreso: nivel.progreso,
-        });
-    }
-
-    const ordenada = salida.sort(
-        (x, y) =>
-            y.nivel - x.nivel ||
-            y.puntos - x.puntos ||
-            x.nombre.localeCompare(y.nombre, "es")
-    );
-
-    const rutas = ordenada.flatMap((jugador) => {
-        const path = datos.perfiles.get(jugador.id)?.fotoPath;
-
-        return path ? [path] : [];
-    });
-
+    const filas = (resultado.data ?? []) as FilaDB[];
+    const rutas = filas.flatMap((f) => (f.foto_path ? [f.foto_path] : []));
     const urls = await urlsFirmadasFotos(rutas);
 
-    return ordenada.map((jugador) => {
-        const path = datos.perfiles.get(jugador.id)?.fotoPath;
-
-        return {
-            ...jugador,
-            fotoUrl: path ? urls.get(path) ?? null : null,
-        };
-    });
+    return {
+        items: filas.map((f) => ({
+            id: f.jugador_id,
+            slug: f.slug,
+            nombre: f.nombre,
+            categoria: f.categoria,
+            puntos: f.puntos,
+            pruebas: f.pruebas,
+            partidos: f.partidos,
+            porcentajeVictorias: f.porcentaje_victorias,
+            nivel: f.nivel,
+            tier: f.tier,
+            progreso: f.progreso,
+            fotoUrl: f.foto_path ? (urls.get(f.foto_path) ?? null) : null,
+        })),
+        total,
+        pagina,
+        totalPaginas,
+    };
 }

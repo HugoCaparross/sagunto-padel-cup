@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { invalidarRanking } from "@/lib/ranking/invalidar";
 import { puntosPara } from "@/lib/puntos/escala";
 import type { Categoria, Cuadro, Ronda } from "@/lib/constantes";
 import { crearClienteAdmin, crearClienteServidor } from "@/lib/supabase/server";
@@ -133,6 +134,7 @@ export async function registrarResultadoPartido(
 
     revalidatePath("/ranking");
     revalidatePath("/jugadores");
+    await invalidarRanking();
     return { ok: true };
 }
 
@@ -232,5 +234,6 @@ export async function registrarPosicionFinal(
 
     revalidatePath("/ranking");
     revalidatePath("/jugadores");
+    await invalidarRanking();
     return { ok: true };
 }

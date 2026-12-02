@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { invalidarRanking } from "@/lib/ranking/invalidar";
 import { z } from "zod";
 import {
     CATEGORIAS,
@@ -347,6 +348,7 @@ export async function cerrarCategoria(entrada: unknown): Promise<AccionCierre> {
         revalidatePath("/admin/pruebas");
         revalidatePath("/ranking");
         revalidatePath("/jugadores");
+        await invalidarRanking();
         return { ok: true, publicadas };
     } catch (e) {
         return { ok: false, error: e instanceof Error ? e.message : "Error inesperado" };

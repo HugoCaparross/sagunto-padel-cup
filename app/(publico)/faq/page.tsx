@@ -8,7 +8,7 @@ export default function PaginaFaq() {
   return (
     <main className="container space-y-12 py-12">
       <header className="max-w-2xl space-y-4">
-        <h1 className="heading-font text-6xl">Preguntas frecuentes</h1>
+        <h1 className="heading-font text-5xl sm:text-6xl">Preguntas frecuentes</h1>
         <p className="text-lg text-[var(--color-muted)]">
           Si no encuentras la respuesta, escríbenos desde la{" "}
           <Link href="/contacto" className="underline">
