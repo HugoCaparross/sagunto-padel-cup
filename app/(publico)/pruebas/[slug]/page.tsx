@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { listarInscritos } from "@/actions/inscritos";
 import AgendaPartidos from "@/components/pruebas/AgendaPartidos";
+import BotonesCompartir from "@/components/compartir/BotonesCompartir";
 import GoogleIcon from "@/components/ui/GoogleIcon";
 import {
   CATEGORIAS,
@@ -52,7 +53,7 @@ export default async function PaginaPrueba({ params }: Props) {
             {ETIQUETAS_ESTADO_PRUEBA[prueba.estado]}
           </span>
           {prueba.esMaster && (
-            <span className="rounded bg-[var(--color-warning-bg)] px-2 py-1 text-sm text-[var(--color-warning)]">Máster</span>
+            <span className="rounded bg-[var(--color-warning-bg)] px-2 py-1 text-sm text-[var(--color-warning-texto)]">Máster</span>
           )}
         </div>
 
@@ -61,18 +62,18 @@ export default async function PaginaPrueba({ params }: Props) {
         <dl className="grid gap-4 text-sm sm:grid-cols-2 lg:grid-cols-4">
           <div>
             <dt className="text-[var(--color-muted)]">Día del torneo</dt>
-            <dd className="font-medium">
+            <dd className="font-medium spc-cifra">
               {fechaRangoPrueba(prueba.fechaInicio, prueba.fechaFin)}
             </dd>
           </div>
           <div>
             <dt className="text-[var(--color-muted)]">Horario</dt>
-            <dd className="font-medium">
+            <dd className="font-medium spc-cifra">
               {prueba.horaInicio} – {prueba.horaFin}
             </dd>
           </div>
           <div>
-            <dt className="text-[var(--color-muted)]">Sede</dt>
+            <dt className="text-[var(--color-muted)]">Club</dt>
             <dd className="font-medium">
               {prueba.sedeUrl ? (
                 <a href={prueba.sedeUrl} target="_blank" rel="noopener noreferrer" className="underline">
@@ -85,7 +86,7 @@ export default async function PaginaPrueba({ params }: Props) {
           </div>
           <div>
             <dt className="text-[var(--color-muted)]">Precio por pareja</dt>
-            <dd className="font-medium">
+            <dd className="font-medium spc-cifra">
               {euros(prueba.precioCentimos)} <span className="font-normal">en efectivo el primer día</span>
             </dd>
           </div>
@@ -95,7 +96,7 @@ export default async function PaginaPrueba({ params }: Props) {
           <h2 id="fechas-clave-titulo" className="mb-4 font-semibold">Fechas clave</h2>
           <div className="grid gap-3 md:grid-cols-3">
             <div className="rounded-lg border border-border bg-white p-4 shadow-card">
-              <p className="mb-2 flex items-center gap-2 text-sm font-semibold text-[var(--color-success)]"><GoogleIcon name="event_available" />Apertura de inscripciones</p>
+              <p className="mb-2 flex items-center gap-2 text-sm font-semibold text-[var(--color-success-texto)]"><GoogleIcon name="event_available" />Apertura de inscripciones</p>
               {prueba.inscripcionesAbrenAt ? <time dateTime={prueba.inscripcionesAbrenAt} className="block font-semibold text-ink">{formatoFechaInscripcion(prueba.inscripcionesAbrenAt)}</time> : <p className="font-semibold text-ink">{formatoFechaInscripcion(null)}</p>}
               <p className="mt-1 text-sm text-muted">{prueba.inscripcionesAbrenAt ? "Fecha indicada por la organización" : "La organización la anunciará"}</p>
             </div>
@@ -112,26 +113,30 @@ export default async function PaginaPrueba({ params }: Props) {
           </div>
         </section>
 
-        {inscribible ? (
-          <Link
-            href={`/inscribirse/${prueba.slug}`}
-            className="btn btn-primario btn-lg"
-          >
-            Inscribirme
-          </Link>
-        ) : (
-          <p className="text-sm text-[var(--color-muted)]">
-            {prueba.estado === "proxima"
-              ? "Las inscripciones se abrirán próximamente."
-              : "Las inscripciones de esta prueba ya están cerradas."}
-          </p>
-        )}
+        <div className="flex flex-wrap items-center gap-4">
+          {inscribible ? (
+            <Link
+              href={`/inscribirse/${prueba.slug}`}
+              className="btn btn-primario btn-lg"
+            >
+              Inscribirme
+            </Link>
+          ) : (
+            <p className="text-sm text-[var(--color-muted)]">
+              {prueba.estado === "proxima"
+                ? "Las inscripciones se abrirán próximamente."
+                : "Las inscripciones de esta prueba ya están cerradas."}
+            </p>
+          )}
+        </div>
+
+        <BotonesCompartir titulo={prueba.nombre} texto="Sagunto Padel Cup" />
       </header>
 
       <section className="space-y-4">
         <div className="flex flex-wrap items-end justify-between gap-2">
           <h2 className="heading-font text-3xl">Categorías</h2>
-          <p className="text-sm text-[var(--color-muted)]">
+          <p className="text-sm text-[var(--color-muted)] spc-cifra">
             {prueba.plazasMaximas} parejas máximo · {prueba.plazasLibres} plazas libres
           </p>
         </div>
@@ -160,7 +165,7 @@ export default async function PaginaPrueba({ params }: Props) {
                   <div key={c} className="rounded-xl bg-white p-5 ring-1 ring-[var(--color-border)]">
                     <h3 className="mb-3 font-semibold">
                       {ETIQUETAS_CATEGORIA[c]}{" "}
-                      <span className="text-sm font-normal text-[var(--color-muted)]">({lista.length})</span>
+                      <span className="text-sm font-normal text-[var(--color-muted)] spc-cifra">({lista.length})</span>
                     </h3>
                     {lista.length === 0 ? (
                       <p className="text-sm text-[var(--color-muted)]">Sin parejas todavía.</p>
@@ -170,7 +175,7 @@ export default async function PaginaPrueba({ params }: Props) {
                           <li key={f.inscripcionId} className="flex justify-between py-2">
                             <span>{f.texto}</span>
                             {!f.ocupaPlaza && (
-                              <span className="text-sm text-[var(--color-warning)]">Lista de espera</span>
+                              <span className="text-sm text-[var(--color-warning-texto)]">Lista de espera</span>
                             )}
                           </li>
                         ))}

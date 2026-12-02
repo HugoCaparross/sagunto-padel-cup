@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import BotonesCompartir from "@/components/compartir/BotonesCompartir";
 import PestanasCategoria from "@/components/ranking/PestanasCategoria";
 import PodioRanking from "@/components/ranking/PodioRanking";
 import TablaRankingPublica from "@/components/ranking/TablaRankingPublica";
@@ -76,7 +77,10 @@ export default async function PaginaRanking({ searchParams }: Props) {
             <p className={s.kicker}>Race To Master</p>
             <h2 id="titulo-clasificacion">Clasificación</h2>
           </div>
-          <p className={s.cutoff}>Puntos acumulados hasta el <strong>{fechaLarga(corteSolicitado)}</strong><br />Ventana móvil de 12 meses</p>
+          <div className="space-y-3">
+            <p className={s.cutoff}>Puntos acumulados hasta el <strong>{fechaLarga(corteSolicitado)}</strong><br />Ventana móvil de 12 meses</p>
+            <BotonesCompartir titulo="Clasificación Race To Master · Sagunto Padel Cup" />
+          </div>
         </div>
 
         <div className={s.filters}>
@@ -91,7 +95,7 @@ export default async function PaginaRanking({ searchParams }: Props) {
 
         <div className={s.categoryHeading}>
           <div><span className={s.categoryDot} aria-hidden="true" /><h3>{ETIQUETAS_CATEGORIA[categoria]}</h3></div>
-          {resRanking.ok && <span>{filas.length} {filas.length === 1 ? "jugador" : "jugadores"}</span>}
+          {resRanking.ok && <span className="spc-cifra">{filas.length} {filas.length === 1 ? "jugador" : "jugadores"}</span>}
         </div>
 
         {resRanking.ok ? (

@@ -26,7 +26,7 @@ export default function Hero({ temporada, proxima, pruebas, proximaHref }: Props
         : "/calendario");
 
     return (
-        <section className={s.hero}>
+        <section className={s.hero} aria-labelledby="hero-titulo">
             <div className={s.heroArt} aria-hidden="true">
                 <Image src="/images/padel-hero.jpg" alt="" fill priority sizes="100vw" />
             </div>
@@ -35,7 +35,7 @@ export default function Hero({ temporada, proxima, pruebas, proximaHref }: Props
                     <p className={s.kicker}>
                         Sagunto Padel Cup{temporada ? ` · Temporada ${temporada}` : ""}
                     </p>
-                    <h1 className={s.heroTitle}>Vive el pádel en Sagunto.</h1>
+                    <h1 id="hero-titulo" className={s.heroTitle}>Vive el pádel en Sagunto.</h1>
                     <p className={s.heroLead}>
                         {pruebas} pruebas. Un ranking individual.
                         <br />
@@ -47,12 +47,13 @@ export default function Hero({ temporada, proxima, pruebas, proximaHref }: Props
                             {inscripcionesAbiertas ? "Inscribirme" : "Ver próxima prueba"}
                             <GoogleIcon name="arrow_forward" />
                         </Link>
-                        <Link href="/circuito" className="btn btn-claro">
-                            <GoogleIcon name="sports_tennis" />
-                            Descubrir el circuito
+                        <Link href="/ranking" className="btn btn-claro">
+                            <GoogleIcon name="leaderboard" />
+                            Consultar el ranking
                         </Link>
                     </div>
                 </div>
+
                 <article className={s.heroProxima} aria-labelledby="hero-proxima-titulo">
                     <div className={s.heroProximaImagen}>
                         <Image
@@ -68,7 +69,7 @@ export default function Hero({ temporada, proxima, pruebas, proximaHref }: Props
                     </div>
                     <div className={s.heroProximaContenido}>
                         <div>
-                            <p className={s.heroProximaEyebrow}>Próxima prueba</p>
+                            <p className={s.heroProximaEyebrow}>Próximo torneo</p>
                             <h2 id="hero-proxima-titulo" className={s.heroProximaTitulo}>
                                 {proxima?.nombre ?? "Nuevas fechas en camino"}
                             </h2>
@@ -80,13 +81,13 @@ export default function Hero({ temporada, proxima, pruebas, proximaHref }: Props
                                         <GoogleIcon name="calendar_month" />
                                         <span>
                                             <small>Fecha</small>
-                                            <strong>{fechasDePrueba(proxima)}</strong>
+                                            <strong className="spc-cifra">{fechasDePrueba(proxima)}</strong>
                                         </span>
                                     </div>
                                     <div>
                                         <GoogleIcon name="location_on" />
                                         <span>
-                                            <small>Sede</small>
+                                            <small>Club</small>
                                             <strong>{proxima.sede}</strong>
                                         </span>
                                     </div>
@@ -94,11 +95,11 @@ export default function Hero({ temporada, proxima, pruebas, proximaHref }: Props
                                 <div className={s.heroProximaResumen}>
                                     <div>
                                         <span>Plazas disponibles</span>
-                                        <strong>{proxima.plazasLibres} / {proxima.plazasMaximas}</strong>
+                                        <strong className="spc-cifra">{proxima.plazasLibres} / {proxima.plazasMaximas}</strong>
                                     </div>
                                     <div>
                                         <span>Precio por pareja</span>
-                                        <strong>{euros(proxima.precioCentimos)}</strong>
+                                        <strong className="spc-cifra">{euros(proxima.precioCentimos)}</strong>
                                     </div>
                                 </div>
                                 <ul className={s.heroProximaCategorias} aria-label="Categorías">
@@ -116,8 +117,8 @@ export default function Hero({ temporada, proxima, pruebas, proximaHref }: Props
                             {!proxima || href === "/calendario"
                                 ? "Ver calendario"
                                 : inscripcionesAbiertas
-                                  ? "Inscribirme"
-                                  : "Ver detalles"}
+                                    ? "Inscribirme"
+                                    : "Ver detalles"}
                             <GoogleIcon name="arrow_forward" />
                         </Link>
                     </div>

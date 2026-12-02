@@ -25,15 +25,15 @@ export default function TablaRankingPublica({ filas }: Props) {
         <tbody>
           {filas.map((fila) => (
             <tr key={fila.clave} data-leader={fila.posicion === 1 || undefined}>
-              <td data-label="Posición" className={s.position}>{fila.posicion}<span className={s.ordinal}>.º</span></td>
+              <td data-label="Posición" className={`${s.position} spc-cifra`}>{fila.posicion}<span className={s.ordinal}>.º</span></td>
               <td data-label="Jugador" className={s.player}>
                 {fila.enlace ? <Link href={fila.enlace}>{fila.nombre}</Link> : <span>{fila.nombre}</span>}
               </td>
-              <td data-label="Puntos" className={`${s.numeric} ${s.points}`}>{fila.puntos}</td>
-              <td data-label="Pruebas" className={s.numeric}>{fila.pruebasJugadas}</td>
-              <td data-label="Partidos" className={s.numeric}>{fila.partidos}</td>
-              <td data-label="Victorias" className={s.numeric}>{fila.victorias}</td>
-              <td data-label="% victorias" className={s.numeric}>{fila.porcentajeVictorias}%</td>
+              <td data-label="Puntos" className={`${s.numeric} ${s.points} spc-cifra`}>{fila.puntos}</td>
+              <td data-label="Pruebas" className={`${s.numeric} spc-cifra`}>{fila.pruebasJugadas}</td>
+              <td data-label="Partidos" className={`${s.numeric} spc-cifra`}>{fila.partidos}</td>
+              <td data-label="Victorias" className={`${s.numeric} spc-cifra`}>{fila.victorias}</td>
+              <td data-label="% victorias" className={`${s.numeric} spc-cifra`}>{fila.porcentajeVictorias}%</td>
             </tr>
           ))}
         </tbody>

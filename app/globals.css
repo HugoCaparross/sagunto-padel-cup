@@ -12,135 +12,43 @@
 
 /* =========================================================
    PALETA OFICIAL SAGUNTO PADEL CUP
-   Principales: coral, azul marino, verde salvia, gris claro
-   Complementarios: blanco, fondo suave, gris de fondo, borde, texto
+   Marca: coral, azul marino, verde salvia, gris claro
+   Interfaz: blanco, fondo suave, gris de fondo, borde, texto
    Estados: éxito, advertencia, error, información
+   Los tokens "-texto" son variantes para texto sobre fondo claro
+   que cumplen WCAG AA (4,5:1). Los valores de marca se usan en
+   iconos, bordes, gráficas y superficies.
    ========================================================= */
 @theme {
+    /* Marca */
     --color-coral: #F0443A;
     --color-coral-texto: #C2362D;
     --color-navy: #0D1B2A;
     --color-sage: #A7C4A0;
-    --color-fondo: #F7F8F6;
+    --color-gris-claro: #E6E6E6;
+
+    /* Interfaz */
+    --color-blanco: #FFFFFF;
+    --color-fondo: #FAFAF9;
     --color-surface: #FFFFFF;
     --color-surface-alt: #F4F5F4;
     --color-border: #D5D9DC;
     --color-border-field: #8A949C;
-    --color-focus: var(--color-coral);
-    --color-muted: #5B6670;
+    --color-muted: #65717B;
     --color-ink: #18232D;
-    --color-blanco: #FFFFFF;
+    --color-focus: var(--color-coral);
 
-    --color-success: #0E6B47;
+    /* Estados */
+    --color-success: #16845B;
+    --color-success-texto: #0E6B47;
     --color-success-bg: #EAF6EF;
-    --color-warning: #7A4E0A;
+    --color-warning: #B77912;
+    --color-warning-texto: #7A4E0A;
     --color-warning-bg: #FFF4DE;
-    --color-danger: #A32828;
+    --color-danger: #C73535;
     --color-danger-bg: #FDECEC;
-    --color-info: #1F5486;
-    --color-info-bg: #EAF1F8;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    --color-info: #2767B1;
+    --color-info-bg: #EAF2FC;
 
     --font-heading: var(--font-poppins), system-ui, sans-serif;
     --font-body: var(--font-poppins), system-ui, sans-serif;
@@ -149,6 +57,7 @@
     --radius-card: 0.5rem;
     --radius-panel: 1rem;
     --shadow-card: 0 1px 2px rgb(13 27 42 / 0.08);
+    --shadow-card-hover: 0 6px 18px rgb(13 27 42 / 0.10);
 }
 
 :root {
@@ -161,6 +70,7 @@
     --spc-text-body-lg: 1.125rem;
     --spc-text-small: 0.875rem;
     --spc-text-label: 0.8125rem;
+    --spc-text-tabla: 0.9375rem;
     color-scheme: light;
 }
 
@@ -212,6 +122,11 @@
     letter-spacing: .08em;
     line-height: 1.3;
     text-transform: uppercase;
+}
+
+/* Cifras deportivas: dígitos tabulares para que las columnas se alineen */
+.spc-cifra {
+    font-variant-numeric: tabular-nums;
 }
 
 @media (min-width: 1024px) {
@@ -425,7 +340,7 @@
         font-size: 1rem;
     }
 
-    /* Acción principal: texto navy sobre coral (contraste AA) */
+    /* Acción principal: texto navy sobre coral (4,63:1, AA) */
     .btn-primario {
         background: var(--color-coral);
         color: var(--color-navy);
@@ -435,7 +350,7 @@
         filter: brightness(0.95);
     }
 
-    /* CTA de portada sigue la combinación coral y navy de la marca. */
+    /* CTA de portada */
     .btn-cta {
         background: var(--color-coral);
         color: var(--color-navy);
@@ -498,12 +413,12 @@
     }
 
     .badge-exito {
-        color: var(--color-success);
+        color: var(--color-success-texto);
         background: var(--color-success-bg);
     }
 
     .badge-aviso {
-        color: var(--color-warning);
+        color: var(--color-warning-texto);
         background: var(--color-warning-bg);
     }
 
@@ -527,7 +442,7 @@
         background: var(--color-navy);
     }
 
-    /* Mensajes de formulario */
+    /* Mensajes de formulario y estado */
     .alerta {
         border-radius: var(--radius-control);
         padding: 0.75rem;
@@ -535,12 +450,12 @@
     }
 
     .alerta-exito {
-        color: var(--color-success);
+        color: var(--color-success-texto);
         background: var(--color-success-bg);
     }
 
     .alerta-aviso {
-        color: var(--color-warning);
+        color: var(--color-warning-texto);
         background: var(--color-warning-bg);
     }
 
@@ -596,12 +511,14 @@
     color: var(--color-muted);
 }
 
+/* Tablas: texto no inferior a 15px para rankings y listados */
 .site-content table,
 .player-content table,
 .admin-content table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 0.875rem;
+    font-size: var(--spc-text-tabla);
+    font-variant-numeric: tabular-nums;
 }
 
 .site-content th,
@@ -629,7 +546,7 @@
     display: flex;
     flex-direction: column;
     background:
-        radial-gradient(circle at 50% 0, rgb(121 184 58 / 0.08), transparent 30rem),
+        radial-gradient(circle at 50% 0, rgb(167 196 160 / 0.22), transparent 30rem),
         var(--color-fondo);
 }
 
@@ -751,7 +668,7 @@ body:has(.site-content [data-homepage="true"]) .site-header {
 
 .not-found__eyebrow {
     margin-bottom: 0.75rem;
-    color: var(--color-coral);
+    color: var(--color-coral-texto);
     font-family: var(--font-poppins), sans-serif;
     font-size: var(--spc-text-small);
     font-weight: 700;
@@ -834,14 +751,23 @@ body:has(.site-content [data-homepage="true"]) .site-header {
     padding: 1rem;
 }
 
+/* Tarjetas interactivas: hover moderado (borde + sombra + desplazamiento de 2px).
+   Sin 3D. El desplazamiento solo se aplica con puntero fino, para que no
+   moleste en móvil ni en pantallas táctiles. */
 .tarjeta-interactiva {
-    transition: border-color 180ms ease, box-shadow 180ms ease;
+    transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
 }
 
 .tarjeta-interactiva:hover,
 .tarjeta-interactiva:focus-visible {
     border-color: var(--color-navy);
-    box-shadow: var(--shadow-card);
+    box-shadow: var(--shadow-card-hover);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .tarjeta-interactiva:hover {
+        transform: translateY(-2px);
+    }
 }
 
 .campo-base {
@@ -896,12 +822,12 @@ body:has(.site-content [data-homepage="true"]) .site-header {
 
 .insignia-exito {
     background: var(--color-success-bg);
-    color: var(--color-success);
+    color: var(--color-success-texto);
 }
 
 .insignia-aviso {
     background: var(--color-warning-bg);
-    color: var(--color-warning);
+    color: var(--color-warning-texto);
 }
 
 .insignia-error {
@@ -914,12 +840,36 @@ body:has(.site-content [data-homepage="true"]) .site-header {
     color: var(--color-navy);
 }
 
+/* Estado vacío: borde discontinuo, mensaje claro y acción opcional */
 .vacio {
-    border: 1px dashed var(--color-border);
+    border: 1px dashed var(--color-border-field);
     border-radius: var(--radius-card);
     background: var(--color-surface);
     padding: 1.5rem;
     text-align: center;
+}
+
+/* Estado de carga: esqueleto sin animación si el usuario reduce el movimiento */
+.esqueleto {
+    border-radius: var(--radius-control);
+    background: linear-gradient(90deg, var(--color-surface-alt) 0%, var(--color-gris-claro) 50%, var(--color-surface-alt) 100%);
+    background-size: 200% 100%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .esqueleto {
+        animation: esqueleto-brillo 1.4s ease-in-out infinite;
+    }
+}
+
+@keyframes esqueleto-brillo {
+    0% {
+        background-position: 100% 0;
+    }
+
+    100% {
+        background-position: -100% 0;
+    }
 }
 
 .enlace-texto {
@@ -956,6 +906,10 @@ body:has(.site-content [data-homepage="true"]) .site-header {
         animation-duration: 0.01ms !important;
         animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
+    }
+
+    .tarjeta-interactiva:hover {
+        transform: none;
     }
 }
 
@@ -1096,7 +1050,7 @@ body:has(.site-content [data-homepage="true"]) .site-header {
     width: 100%;
     height: 2px;
     border-radius: 99px;
-    background: #F0443A;
+    background: var(--color-coral);
     content: "";
     transform: scaleX(0);
     transform-origin: left;
@@ -1116,7 +1070,7 @@ body:has(.site-content [data-homepage="true"]) .site-header {
 }
 
 .spc-nav-link:focus-visible {
-    outline: 2px solid #F0443A;
+    outline: 2px solid var(--color-coral);
     outline-offset: 5px;
 }
 
@@ -1174,7 +1128,7 @@ body:has(.site-content [data-homepage="true"]) .site-header {
 
 .spc-dropdown-heading {
     padding: 11px 12px 9px;
-    color: #84909A;
+    color: var(--color-muted);
     font-size: .67rem;
     font-weight: 800;
     letter-spacing: .12em;
@@ -1189,7 +1143,7 @@ body:has(.site-content [data-homepage="true"]) .site-header {
     gap: 12px;
     padding: 0 12px;
     border-radius: 8px;
-    color: #0D1B2A;
+    color: var(--color-navy);
     font-size: .84rem;
     font-weight: 600;
     text-decoration: none;
@@ -1200,7 +1154,7 @@ body:has(.site-content [data-homepage="true"]) .site-header {
 }
 
 .spc-dropdown-link .google-icon {
-    color: #9BA4AB;
+    color: var(--color-muted);
     font-size: 16px;
     opacity: 0;
     transform: translateX(-4px);
@@ -1213,13 +1167,13 @@ body:has(.site-content [data-homepage="true"]) .site-header {
 .spc-dropdown-link:hover,
 .spc-dropdown-link.is-active {
     padding-left: 16px;
-    background: #F5F6F6;
-    color: #F0443A;
+    background: var(--color-surface-alt);
+    color: var(--color-coral-texto);
 }
 
 .spc-dropdown-link:hover .google-icon,
 .spc-dropdown-link.is-active .google-icon {
-    color: #F0443A;
+    color: var(--color-coral);
     opacity: 1;
     transform: translateX(0);
 }
@@ -1271,7 +1225,7 @@ body:has(.site-content [data-homepage="true"]) .site-header {
     transform: translateY(-2px);
     border-color: #fff;
     background: #fff;
-    color: #0D1B2A;
+    color: var(--color-navy);
     box-shadow: 0 7px 20px rgb(0 0 0 / 14%);
 }
 
@@ -1288,10 +1242,10 @@ body:has(.site-content [data-homepage="true"]) .site-header {
     gap: 9px;
     min-height: 46px;
     padding: 0 21px;
-    border: 1px solid #F0443A;
+    border: 1px solid var(--color-coral);
     border-radius: 9px;
-    background: #F0443A;
-    color: #0D1B2A;
+    background: var(--color-coral);
+    color: var(--color-navy);
     font-size: .86rem;
     font-weight: 800;
     text-decoration: none;
@@ -1313,7 +1267,7 @@ body:has(.site-content [data-homepage="true"]) .site-header {
     transform: translateY(-2px);
     border-color: #fff;
     background: #fff;
-    color: #0D1B2A;
+    color: var(--color-navy);
     box-shadow: 0 8px 22px rgb(0 0 0 / 15%);
 }
 
@@ -1325,7 +1279,7 @@ body:has(.site-content [data-homepage="true"]) .site-header {
 
 .spc-header-login:focus-visible,
 .spc-header-register:focus-visible {
-    outline: 3px solid #F0443A;
+    outline: 3px solid var(--color-coral);
     outline-offset: 4px;
 }
 
@@ -1368,7 +1322,7 @@ body:has(.site-content [data-homepage="true"]) .site-header {
     }
 
     .mobile-menu-trigger:hover {
-        border-color: #F0443A;
+        border-color: var(--color-coral);
         background: rgb(240 68 58 / 12%);
     }
 }
