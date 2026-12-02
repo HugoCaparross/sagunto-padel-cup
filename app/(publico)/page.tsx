@@ -7,6 +7,7 @@ import LlamadaFinal from "@/components/home/LlamadaFinal";
 import LineaCalendario from "@/components/home/LineaCalendario";
 import PatrocinadoresHome from "@/components/home/PatrocinadoresHome";
 import RankingTop5 from "@/components/home/RankingTop5";
+import ResultadosRecientes from "@/components/home/ResultadosRecientes";
 import UltimasNoticias from "@/components/home/UltimasNoticias";
 import { CATEGORIAS, type Categoria } from "@/lib/constantes";
 import { cargarDatosHome, DATOS_HOME_VACIOS, type FilaTop } from "@/lib/home/datos";
@@ -18,6 +19,7 @@ import {
   RANKING_GENERAL_DEMO,
 } from "@/lib/home/datos-demo";
 import { historicoPatrocinadores } from "@/lib/patrocinio/publico";
+import { listarUltimosResultados } from "@/lib/pruebas/publico";
 
 import { cargarPublico } from "@/lib/publico/cargar";
 import AvisoCarga from "@/components/ui/AvisoCarga";
@@ -31,12 +33,14 @@ function combinarRankingGeneral(reales: FilaTop[], demostracion: FilaTop[]): Fil
 }
 
 export default async function PaginaInicio() {
-  const [resHome, resNoticias] = await Promise.all([
+  const [resHome, resNoticias, resResultados] = await Promise.all([
     cargarPublico("home", cargarDatosHome),
     cargarPublico("noticias de la home", () => listarNoticias({ limite: 3 })),
+    cargarPublico("ultimos resultados", () => listarUltimosResultados(3)),
   ]);
   const datos = resHome.ok ? resHome.datos : DATOS_HOME_VACIOS;
   const noticias = resNoticias.ok ? resNoticias.datos : [];
+  const resultados = resResultados.ok ? resResultados.datos : [];
 
   const usarDatosDemo = process.env.NODE_ENV === "development" && process.env.NEXT_PUBLIC_DATOS_DEMO === "1";
   const pruebaReal = datos.proxima;
@@ -84,6 +88,8 @@ export default async function PaginaInicio() {
           />
         </div>
       )}
+      {/* Orden de la portada: próximo torneo, resumen de la temporada, resultados,
+          ranking, calendario, noticias y cierre con llamada a inscribirse */}
       <Hero
         temporada={datos.temporada}
         proxima={prueba}
@@ -91,14 +97,15 @@ export default async function PaginaInicio() {
         proximaHref={usarDatosDemo ? "/calendario" : undefined}
       />
       <ComoFunciona />
+      <ResultadosRecientes resultados={resultados} />
+      <RankingTop5 ranking={ranking} rankingGeneral={rankingGeneral} />
       <LineaCalendario
         pruebas={calendario}
         proximaId={prueba?.id ?? null}
         temporada={datos.temporada}
       />
-      <RankingTop5 ranking={ranking} rankingGeneral={rankingGeneral} />
-      <PatrocinadoresHome historial={historialPatrocinadoresVista} />
       <UltimasNoticias noticias={noticiasVista} />
+      <PatrocinadoresHome historial={historialPatrocinadoresVista} />
       <LlamadaFinal />
 
       {pruebaReal && (

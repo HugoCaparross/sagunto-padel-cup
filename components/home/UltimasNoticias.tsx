@@ -60,7 +60,7 @@ export default function UltimasNoticias({ noticias }: Props) {
                     <ul className={s.newsGrid}>
                         {noticias.map((n) => (
                             <li key={n.id}>
-                                <Link href={n.href ?? `/noticias/${n.slug}`} className={s.newsCard}>
+                                <Link href={n.href ?? `/noticias/${n.slug}`} className={`${s.newsCard} tarjeta-interactiva`}>
                                     <div className={s.newsMedia}>
                                         {n.imagenUrl && (
                                             // eslint-disable-next-line @next/next/no-img-element

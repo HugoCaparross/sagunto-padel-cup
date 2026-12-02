@@ -5,6 +5,9 @@ import Enfrentamientos from "@/components/jugadores/Enfrentamientos";
 import PremiosGanados from "@/components/jugadores/PremiosGanados";
 import AvatarJugador from "@/components/ui/AvatarJugador";
 import SimuladorJugador from "@/components/jugadores/SimuladorJugador";
+import EvolucionJugador from "@/components/jugadores/EvolucionJugador";
+import BotonesCompartir from "@/components/compartir/BotonesCompartir";
+import { evolucionJugador } from "@/lib/ranking/evolucion";
 import { usuarioActual } from "@/lib/auth/organizador";
 import { cargarInscripcionesJugador } from "@/lib/cuenta/cargar";
 import {
@@ -32,9 +35,10 @@ export default async function PaginaJugador({ params }: Props) {
   const ficha = await cargarFichaPublica(slug, usuario);
   if (!ficha) notFound();
 
-  const [candidatos, premiosGanados] = await Promise.all([
+  const [candidatos, premiosGanados, evolucion] = await Promise.all([
     listarJugadoresPublicos(),
     premiosGanadosDeJugador(ficha.id),
+    ficha.visible || ficha.esPropio ? evolucionJugador(ficha.id) : Promise.resolve([]),
   ]);
   const otros = candidatos.filter((j) => j.id !== ficha.id);
 
@@ -69,11 +73,11 @@ export default async function PaginaJugador({ params }: Props) {
           <div className="flex items-center gap-4">
             <AvatarJugador nombre={ficha.nombre} src={ficha.fotoUrl} className="h-24 w-24 rounded-full text-2xl" sizes="96px" />
             <div className="space-y-1">
-            <p className="text-sm uppercase tracking-wide text-muted">Jugador</p>
-            <h1 className="heading-font text-5xl">{ficha.nombre}</h1>
-            {!ficha.visible && (
-              <p className="text-sm text-muted">Perfil visible solo para ti.</p>
-            )}
+              <p className="text-sm uppercase tracking-wide text-muted">Jugador</p>
+              <h1 className="heading-font text-5xl">{ficha.nombre}</h1>
+              {!ficha.visible && (
+                <p className="text-sm text-muted">Perfil visible solo para ti.</p>
+              )}
             </div>
           </div>
           <div className="text-right">
@@ -91,6 +95,7 @@ export default async function PaginaJugador({ params }: Props) {
         <p className="text-sm text-muted">
           {nivel.esMaximo ? "Nivel máximo" : `${nivel.xpFaltante} XP para el nivel ${nivel.nivel + 1}`}
         </p>
+        {ficha.visible && <BotonesCompartir titulo={ficha.nombre} texto="Perfil en Sagunto Padel Cup" />}
       </header>
 
       <section className="grid grid-cols-2 gap-4 lg:grid-cols-4">
@@ -143,6 +148,11 @@ export default async function PaginaJugador({ params }: Props) {
                 </table>
               </div>
             )}
+          </section>
+
+          <section className="card space-y-4 p-5">
+            <h2 className="font-semibold">Evolución</h2>
+            <EvolucionJugador puntos={evolucion} />
           </section>
 
           <section className="space-y-3">

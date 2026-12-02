@@ -7,7 +7,7 @@ export default function TarjetaNoticia({ noticia }: { noticia: NoticiaPublica })
     return (
         <Link
             href={`/noticias/${noticia.slug}`}
-            className="group flex h-full flex-col overflow-hidden rounded-xl bg-white ring-1 ring-[var(--color-border)] hover:ring-[var(--color-navy)]"
+            className="card tarjeta-interactiva group flex h-full flex-col overflow-hidden"
         >
             {noticia.imagenUrl && (
                 // eslint-disable-next-line @next/next/no-img-element

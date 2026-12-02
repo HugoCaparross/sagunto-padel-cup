@@ -230,3 +230,66 @@ export async function cargarPartidosPublicos(pruebaId: string): Promise<PartidoP
         };
     });
 }
+
+export type UltimoResultado = {
+    pruebaNombre: string;
+    pruebaSlug: string;
+    partido: PartidoPublico & { resultado: string };
+};
+
+// Últimos partidos con marcador publicado, de cualquier prueba del circuito.
+export async function listarUltimosResultados(limite = 3): Promise<UltimoResultado[]> {
+    const supabase = await crearClienteServidor();
+
+    const { data, error } = await supabase
+        .from("partidos")
+        .select(
+            "id, prueba_id, categoria, fase, cuadro, grupo, ronda, inscripcion_a, inscripcion_b, origen_a, origen_b, ganador_id, resultado, inicio, pista:pistas(numero)"
+        )
+        .not("ganador_id", "is", null)
+        .or("ronda.is.null,ronda.neq.automatico")
+        .order("inicio", { ascending: false, nullsFirst: false })
+        .limit(limite);
+    if (error) throw new Error(error.message);
+
+    const filas = (data ?? []) as unknown as (PartidoRow & { prueba_id: string })[];
+    const pruebas = new Map((await listarPruebasPublicas()).map((p) => [p.id, p]));
+
+    const idsInscripcion = [
+        ...new Set(
+            filas.flatMap((f) => [f.inscripcion_a, f.inscripcion_b]).filter((x): x is string => Boolean(x))
+        ),
+    ];
+    const textos = await textosDeParejas(idsInscripcion);
+    const ladoDe = (inscripcion: string | null): string =>
+        inscripcion ? textos.get(inscripcion) ?? POR_DEFINIR : POR_DEFINIR;
+
+    const resultados: UltimoResultado[] = [];
+    for (const f of filas) {
+        const prueba = pruebas.get(f.prueba_id);
+        const marcador = formatearResultado(f.resultado);
+        if (!prueba || !marcador) continue;
+
+        const cita = f.inicio ? desdeInstante(f.inicio) : null;
+        resultados.push({
+            pruebaNombre: prueba.nombre,
+            pruebaSlug: prueba.slug,
+            partido: {
+                id: f.id,
+                categoria: f.categoria,
+                fase: f.fase,
+                cuadro: f.cuadro,
+                grupo: f.grupo,
+                ronda: f.ronda,
+                ladoA: ladoDe(f.inscripcion_a),
+                ladoB: ladoDe(f.inscripcion_b),
+                resultado: marcador,
+                sets: f.resultado,
+                pista: f.pista?.numero ?? null,
+                fecha: cita?.fecha ?? null,
+                hora: cita ? aHora(cita.minutos) : null,
+            },
+        });
+    }
+    return resultados;
+}
