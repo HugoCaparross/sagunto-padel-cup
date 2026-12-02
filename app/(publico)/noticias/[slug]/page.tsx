@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { obtenerNoticia } from "@/actions/noticias";
+import BotonesCompartir from "@/components/compartir/BotonesCompartir";
 import CuerpoNoticia from "@/components/noticias/CuerpoNoticia";
 import { fechaLarga } from "@/lib/formato";
 import { metadatosPagina } from "@/lib/seo/metadatos";
@@ -49,6 +50,7 @@ export default async function PaginaNoticia({ params }: Props) {
           </p>
           <h1 className="heading-font text-5xl leading-tight">{noticia.titulo}</h1>
           <p className="text-lg text-muted">{noticia.resumen}</p>
+          <BotonesCompartir titulo={noticia.titulo} texto={noticia.resumen} />
         </header>
 
         {noticia.imagenUrl && (
