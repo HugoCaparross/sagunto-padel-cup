@@ -3,13 +3,10 @@ import {
   CalendarDays,
   ChevronRight,
   Clock3,
-  ShieldCheck,
   Sparkles,
   Trophy,
-  Users,
 } from "lucide-react";
 
-import { usuarioActual } from "@/lib/auth/organizador";
 import { fechaRangoPrueba } from "@/lib/formato";
 import { listarPruebasPublicas } from "@/lib/pruebas/publico";
 
@@ -25,14 +22,10 @@ export const metadata = {
 };
 
 export default async function CalendarioPage() {
-  const [resPruebas, usuarioId] = await Promise.all([
-    cargarPublico("calendario", listarPruebasPublicas),
-    usuarioActual(),
-  ]);
+  const resPruebas = await cargarPublico("calendario", listarPruebasPublicas);
   const cargaOk = resPruebas.ok;
   const pruebas = resPruebas.ok ? resPruebas.datos : [];
 
-  const sesionIniciada = usuarioId !== null;
   const abiertas = pruebas.filter((p) => p.estado === "abierta").length;
   const finalizadas = pruebas.filter((p) => p.estado === "finalizada").length;
   const proxima = pruebas.find((p) => p.estado !== "finalizada" && !p.esMaster) ?? null;
@@ -114,53 +107,18 @@ export default async function CalendarioPage() {
           {cargaOk ? <CalendarBrowser pruebas={pruebas} /> : <AvisoCarga />}
         </section>
 
-        {/* CUENTA DE JUGADOR */}
-
+        {/* INSCRIPCIÓN SIN CUENTA */}
         <section className="spc-calendar-account">
-          <div className="spc-calendar-account__icon">
-            {sesionIniciada ? (
-              <ShieldCheck size={23} aria-hidden="true" />
-            ) : (
-              <Users size={23} aria-hidden="true" />
-            )}
+          <div>
+            <p className="spc-calendar-account__eyebrow">FORMA PARTE DEL CIRCUITO</p>
+            <h2>Tu próxima prueba empieza aquí.</h2>
+            <p>Elige una prueba del calendario y completa la inscripción de tu pareja sin crear una cuenta.</p>
           </div>
-
-          <div className="spc-calendar-account__copy">
-            <p className="spc-calendar-kicker">
-              {sesionIniciada ? "ÁREA DE JUGADOR" : "FORMA PARTE DEL CIRCUITO"}
-            </p>
-
-            <h2>
-              {sesionIniciada
-                ? "Accede a tu espacio de jugador."
-                : "Tu próxima prueba empieza aquí."}
-            </h2>
-
-            <p>
-              {sesionIniciada
-                ? "Consulta tus inscripciones, tu progreso y tu perfil."
-                : "Crea tu cuenta para inscribirte en las pruebas y seguir tu participación en el circuito."}
-            </p>
-          </div>
-
           <div className="spc-calendar-account__actions">
-            {sesionIniciada ? (
-              <Link href="/cuenta" className="spc-calendar-button spc-calendar-button--primary">
-                Mi cuenta
-                <ChevronRight size={16} aria-hidden="true" />
-              </Link>
-            ) : (
-              <>
-                <Link href="/registro" className="spc-calendar-button spc-calendar-button--primary">
-                  Crear cuenta
-                  <ChevronRight size={16} aria-hidden="true" />
-                </Link>
-
-                <Link href="/login" className="spc-calendar-button spc-calendar-button--secondary">
-                  Iniciar sesión
-                </Link>
-              </>
-            )}
+            <a href="#pruebas" className="spc-calendar-button spc-calendar-button--primary">
+              Ver pruebas disponibles
+              <ChevronRight size={16} aria-hidden="true" />
+            </a>
           </div>
         </section>
 

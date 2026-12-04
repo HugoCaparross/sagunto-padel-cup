@@ -10,7 +10,7 @@ import NavPrincipal from "@/components/layout/NavPrincipal";
 import { crearClienteNavegador } from "@/lib/supabase/client";
 
 type Props = {
-    // Si la página ya conoce la sesión (áreas de jugador), se pasa desde el servidor.
+    // Si la página ya conoce la sesión, se pasa desde el servidor.
     // Si no se pasa (páginas públicas estáticas), se detecta en el navegador.
     logueado?: boolean;
     accionSalir?: () => Promise<void>;
@@ -86,18 +86,18 @@ export default function SiteHeaderClient({
                 <div className="spc-header-actions">
 
                     <Link
-                        href={logueado ? "/cuenta" : "/login"}
+                        href={logueado ? "/admin" : "/login"}
                         className="spc-header-login"
                         aria-label={
                             logueado
-                                ? "Mi panel de jugador"
-                                : "Iniciar sesión"
+                                ? "Panel de organización"
+                                : "Acceso de organización"
                         }
                     >
                         <GoogleIcon name="person" />
 
                         <span>
-                            {logueado ? "Mi cuenta" : "Iniciar sesión"}
+                            {logueado ? "Organización" : "Acceso organización"}
                         </span>
                     </Link>
 

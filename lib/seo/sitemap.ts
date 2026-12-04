@@ -11,7 +11,6 @@ export const RUTAS_FIJAS: {
         { ruta: "/", prioridad: 1, frecuencia: "daily" },
         { ruta: "/calendario", prioridad: 0.9, frecuencia: "weekly" },
         { ruta: "/ranking", prioridad: 0.9, frecuencia: "daily" },
-        { ruta: "/jugadores", prioridad: 0.7, frecuencia: "weekly" },
         { ruta: "/noticias", prioridad: 0.8, frecuencia: "weekly" },
         { ruta: "/premios", prioridad: 0.6, frecuencia: "monthly" },
         { ruta: "/patrocinadores", prioridad: 0.6, frecuencia: "monthly" },

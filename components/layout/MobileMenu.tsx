@@ -81,9 +81,9 @@ export default function MobileMenu({ logueado, accionSalir }: Props) {
                 </ul>
                 <div className="mt-10 space-y-4 border-t border-white/10 pt-6">
                     {logueado ? <>
-                        <Link href="/cuenta" onClick={() => setAbierto(false)} className="block text-lg font-semibold">Mi panel</Link>
+                        <Link href="/admin" onClick={() => setAbierto(false)} className="block text-lg font-semibold">Panel de organización</Link>
                         <form action={accionSalir}><button type="submit" className="text-lg text-white/70">Salir</button></form>
-                    </> : <Link href="/login" onClick={() => setAbierto(false)} className="block text-lg font-semibold">Acceso jugadores</Link>}
+                    </> : <Link href="/login" onClick={() => setAbierto(false)} className="block text-lg font-semibold">Acceso organización</Link>}
                 </div>
             </nav>}
         </div>

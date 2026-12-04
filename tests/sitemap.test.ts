@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { entradasFijas, RUTAS_FIJAS, supabaseConfigurado } from "@/lib/seo/sitemap";
 
-const PRIVADAS = ["/cuenta", "/admin", "/login", "/registro", "/verificar", "/buscar-pareja", "/inscribirse"];
+const PRIVADAS = ["/cuenta", "/admin", "/login", "/registro", "/verificar", "/buscar-pareja", "/jugadores", "/onboarding", "/inscribirse"];
 
 describe("sitemap: rutas fijas", () => {
     it("no incluye ninguna ruta privada", () => {

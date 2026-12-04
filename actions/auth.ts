@@ -132,7 +132,7 @@ export async function establecerContrasena(entrada: unknown): Promise<AccionAuth
 
     return {
         ok: true,
-        destino: "/cuenta",
+        destino: "/admin",
     };
 }
 
@@ -209,7 +209,7 @@ export async function completarOnboarding(entrada: unknown): Promise<AccionAuth>
 
     return {
         ok: true,
-        destino: "/cuenta",
+        destino: "/admin",
     };
 }
 

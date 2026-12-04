@@ -18,31 +18,31 @@ export default async function PaginaJugadores({ searchParams }: Props) {
   const estado = sp.estado ?? "todos";
 
   const filtrados = jugadores.filter((j) => {
-    if (estado === "activos" && j.inscripcionesActivas === 0) return false;
-    if (estado === "sin_completar" && j.onboardingCompleto) return false;
+    if (estado === "activos" && !j.activo) return false;
+    if (estado === "inactivos" && j.activo) return false;
     if (!termino) return true;
     return (
       j.nombre.toLowerCase().includes(termino) ||
-      (j.email ?? "").toLowerCase().includes(termino)
+      (j.email ?? "").toLowerCase().includes(termino) ||
+      (j.telefono ?? "").toLowerCase().includes(termino) ||
+      j.codigo.toLowerCase().includes(termino)
     );
   });
 
-  const activos = jugadores.filter((j) => j.inscripcionesActivas > 0).length;
-  const sinCompletar = jugadores.filter((j) => !j.onboardingCompleto).length;
+  const activos = jugadores.filter((j) => j.activo).length;
 
   return (
     <main className="space-y-6">
       <header className="space-y-1">
         <h1 className="text-2xl font-semibold">Jugadores</h1>
         <p className="text-sm text-[var(--color-muted)]">
-          {jugadores.length} registrados · {activos} con inscripción activa · {sinCompletar} sin
-          completar el perfil
+          {jugadores.length} registrados · {activos} activos
         </p>
       </header>
 
       <form method="get" className="flex flex-wrap items-end gap-3 rounded-xl bg-white p-4 text-sm ring-1 ring-[var(--color-border)]">
         <label className="flex min-w-[220px] flex-1 flex-col gap-1">
-          <span className="text-[var(--color-muted)]">Buscar por nombre o email</span>
+          <span className="text-[var(--color-muted)]">Buscar por nombre, código, email o teléfono</span>
           <input
             name="q"
             defaultValue={sp.q ?? ""}
@@ -54,8 +54,8 @@ export default async function PaginaJugadores({ searchParams }: Props) {
           <span className="text-[var(--color-muted)]">Mostrar</span>
           <select name="estado" defaultValue={estado} className="rounded-md border border-[var(--color-border)] px-2 py-1.5">
             <option value="todos">Todos</option>
-            <option value="activos">Con inscripción activa</option>
-            <option value="sin_completar">Perfil sin completar</option>
+            <option value="activos">Activos</option>
+            <option value="inactivos">Inactivos</option>
           </select>
         </label>
 
@@ -72,7 +72,8 @@ export default async function PaginaJugadores({ searchParams }: Props) {
             <thead className="bg-[var(--color-surface)] text-left text-sm uppercase text-[var(--color-muted)]">
               <tr>
                 <th className="px-4 py-2">Jugador</th>
-                <th className="px-4 py-2">Email</th>
+                <th className="px-4 py-2">Código</th>
+                <th className="px-4 py-2">Email / teléfono</th>
                 <th className="px-4 py-2 text-right">Activas</th>
                 <th className="px-4 py-2 text-right">Pruebas</th>
                 <th className="px-4 py-2 text-right">Puntos</th>
@@ -87,16 +88,12 @@ export default async function PaginaJugadores({ searchParams }: Props) {
                     <Link href={`/admin/jugadores/${j.id}`} className="font-medium hover:underline">
                       {j.nombre}
                     </Link>
-                    {j.rol === "organizador" && (
-                      <span className="ml-2 rounded bg-[var(--color-navy)] px-1.5 py-0.5 text-sm text-white">
-                        Organizador
-                      </span>
-                    )}
                     {!j.visible && (
-                      <span className="ml-2 text-sm text-[var(--color-muted)]">privado</span>
+                      <span className="ml-2 text-sm text-[var(--color-muted)]">no aparece en el ranking público</span>
                     )}
                   </td>
-                  <td className="px-4 py-2 text-[var(--color-muted)]">{j.email ?? "—"}</td>
+                  <td className="px-4 py-2">{j.codigo}</td>
+                  <td className="px-4 py-2 text-[var(--color-muted)]">{j.email ?? "—"}<span className="block">{j.telefono ?? "—"}</span></td>
                   <td className="px-4 py-2 text-right">{j.inscripcionesActivas}</td>
                   <td className="px-4 py-2 text-right">{j.pruebasJugadas}</td>
                   <td className="px-4 py-2 text-right">{j.puntos}</td>
@@ -104,10 +101,10 @@ export default async function PaginaJugadores({ searchParams }: Props) {
                     {j.ultimaActividad ? fechaCorta(j.ultimaActividad) : "—"}
                   </td>
                   <td className="px-4 py-2">
-                    {j.onboardingCompleto ? (
-                      <span className="text-[var(--color-success)]">Completo</span>
+                    {j.activo ? (
+                      <span className="text-[var(--color-success)]">Activo</span>
                     ) : (
-                      <span className="text-[var(--color-warning)]">Sin completar</span>
+                      <span className="text-[var(--color-muted)]">Inactivo</span>
                     )}
                   </td>
                 </tr>

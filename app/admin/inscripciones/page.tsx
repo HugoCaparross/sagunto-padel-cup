@@ -65,9 +65,16 @@ export default async function PaginaInscripcionesAdmin({ searchParams }: Props) 
   const ids = [...new Set(filasBD.flatMap((i) => [i.jugador_1, i.jugador_2]).filter((x): x is string => Boolean(x)))];
   const nombres = new Map<string, string>();
   if (ids.length > 0) {
-    const { data: perfiles } = await admin.from("perfiles").select("id, nombre").in("id", ids);
-    for (const p of (perfiles ?? []) as { id: string; nombre: string }[]) {
-      nombres.set(p.id, p.nombre || "Jugador");
+    const { data: jugadores, error: errorJugadores } = await admin
+      .from("jugadores")
+      .select("id, nombre, apellidos")
+      .in("id", ids);
+    if (errorJugadores) return <p className="alerta alerta-error">{errorJugadores.message}</p>;
+    for (const jugador of (jugadores ?? []) as { id: string; nombre: string; apellidos: string }[]) {
+      nombres.set(
+        jugador.id,
+        [jugador.nombre, jugador.apellidos].filter(Boolean).join(" ").trim() || "Jugador"
+      );
     }
   }
 

@@ -19,7 +19,7 @@ export async function GET(request: NextRequest) {
     const code = searchParams.get("code");
     const tokenHash = searchParams.get("token_hash");
     const tipo = searchParams.get("type") as EmailOtpType | null;
-    const destino = rutaSegura(searchParams.get("next"), "/cuenta");
+    const destino = rutaSegura(searchParams.get("next"), "/admin");
 
     const supabase = await crearClienteServidor();
     let ok = false;

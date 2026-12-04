@@ -12,11 +12,12 @@ import { progresoDeJugador, type ProgresoNivel } from "@/lib/xp/niveles";
 
 export type FilaJugador = {
     id: string;
+    codigo: string;
     nombre: string;
     email: string | null;
-    rol: string;
+    telefono: string | null;
+    activo: boolean;
     visible: boolean;
-    onboardingCompleto: boolean;
     inscripcionesActivas: number;
     pruebasJugadas: number;
     puntos: number;
@@ -52,21 +53,19 @@ export type FilaConsentimiento = {
     titulo: string | null;
 };
 
-// Estadísticas completas: incluyen sets, juegos y mejor resultado, además de los puntos históricos.
 export type EstadisticasFicha = EstadisticasJugador & { puntosHistoricos: number };
 
 export type FichaJugador = {
-    perfil: {
+    jugador: {
         id: string;
+        codigo: string;
         nombre: string;
+        apellidos: string;
         email: string | null;
-        rol: string;
+        telefono: string | null;
+        activo: boolean;
         visible: boolean;
-        talla: string | null;
-        consentimientoImagen: boolean;
-        onboardingAt: string | null;
         creadoAt: string;
-        datosDeportivos: Record<string, unknown> | null;
     };
     nivel: ProgresoNivel;
     estadisticas: EstadisticasFicha;
@@ -75,12 +74,15 @@ export type FichaJugador = {
     consentimientos: FilaConsentimiento[];
 };
 
-type PerfilListado = {
+type JugadorListado = {
     id: string;
+    codigo_jugador: string;
     nombre: string;
-    rol: string;
+    apellidos: string;
+    correo: string | null;
+    telefono: string | null;
+    activo: boolean;
     visibilidad_publica: boolean;
-    onboarding_completado_at: string | null;
 };
 
 type InscripcionListado = {
@@ -93,26 +95,6 @@ type InscripcionListado = {
 
 type PuntoListado = { jugador_id: string; prueba_id: string; puntos: number };
 
-// Emails desde Supabase Auth, en páginas de 200 usuarios.
-async function cargarEmails(): Promise<Map<string, string>> {
-    const admin = crearClienteAdmin();
-    const mapa = new Map<string, string>();
-    let pagina = 1;
-
-    while (true) {
-        const { data, error } = await admin.auth.admin.listUsers({ page: pagina, perPage: 200 });
-        if (error) throw new Error(error.message);
-
-        for (const u of data.users) {
-            if (u.email) mapa.set(u.id, u.email);
-        }
-        if (data.users.length < 200) break;
-        pagina++;
-    }
-
-    return mapa;
-}
-
 function masReciente(actual: string | null, candidata: string): string {
     return actual === null || candidata > actual ? candidata : actual;
 }
@@ -120,11 +102,12 @@ function masReciente(actual: string | null, candidata: string): string {
 export async function cargarListadoJugadores(): Promise<FilaJugador[]> {
     const admin = crearClienteAdmin();
 
-    const { data: perfiles, error: errorPerfiles } = await admin
-        .from("perfiles")
-        .select("id, nombre, rol, visibilidad_publica, onboarding_completado_at")
+    const { data: jugadores, error: errorJugadores } = await admin
+        .from("jugadores")
+        .select("id, codigo_jugador, nombre, apellidos, correo, telefono, activo, visibilidad_publica")
+        .is("fusionado_en", null)
         .order("nombre", { ascending: true });
-    if (errorPerfiles) throw new Error(errorPerfiles.message);
+    if (errorJugadores) throw new Error(errorJugadores.message);
 
     const { data: inscripciones, error: errorInsc } = await admin
         .from("inscripciones")
@@ -135,8 +118,6 @@ export async function cargarListadoJugadores(): Promise<FilaJugador[]> {
         .from("puntos_prueba")
         .select("jugador_id, prueba_id, puntos");
     if (errorPuntos) throw new Error(errorPuntos.message);
-
-    const emails = await cargarEmails();
 
     const activas = new Map<string, number>();
     const ultima = new Map<string, string | null>();
@@ -158,40 +139,35 @@ export async function cargarListadoJugadores(): Promise<FilaJugador[]> {
         pruebas.set(p.jugador_id, conjunto);
     }
 
-    return ((perfiles ?? []) as PerfilListado[]).map((p) => ({
-        id: p.id,
-        nombre: p.nombre || "Sin nombre",
-        email: emails.get(p.id) ?? null,
-        rol: p.rol,
-        visible: p.visibilidad_publica,
-        onboardingCompleto: p.onboarding_completado_at !== null,
-        inscripcionesActivas: activas.get(p.id) ?? 0,
-        pruebasJugadas: pruebas.get(p.id)?.size ?? 0,
-        puntos: totalPuntos.get(p.id) ?? 0,
-        ultimaActividad: ultima.get(p.id) ?? null,
+    return ((jugadores ?? []) as JugadorListado[]).map((j) => ({
+        id: j.id,
+        codigo: j.codigo_jugador,
+        nombre: [j.nombre, j.apellidos].filter(Boolean).join(" ").trim() || "Sin nombre",
+        email: j.correo,
+        telefono: j.telefono,
+        activo: j.activo,
+        visible: j.visibilidad_publica,
+        inscripcionesActivas: activas.get(j.id) ?? 0,
+        pruebasJugadas: pruebas.get(j.id)?.size ?? 0,
+        puntos: totalPuntos.get(j.id) ?? 0,
+        ultimaActividad: ultima.get(j.id) ?? null,
     }));
 }
 
 export async function cargarFichaJugador(id: string): Promise<FichaJugador | null> {
     const admin = crearClienteAdmin();
 
-    const { data: perfil, error: errorPerfil } = await admin
-        .from("perfiles")
-        .select(
-            "id, nombre, rol, visibilidad_publica, talla_camiseta, consentimiento_imagen, onboarding_completado_at, created_at, datos_deportivos"
-        )
+    const { data: jugador, error: errorJugador } = await admin
+        .from("jugadores")
+        .select("id, codigo_jugador, nombre, apellidos, correo, telefono, activo, visibilidad_publica, created_at")
         .eq("id", id)
         .maybeSingle();
-    if (errorPerfil) throw new Error(errorPerfil.message);
-    if (!perfil) return null;
-
-    const { data: usuario } = await admin.auth.admin.getUserById(id);
+    if (errorJugador) throw new Error(errorJugador.message);
+    if (!jugador) return null;
 
     const { data: inscData, error: errorInsc } = await admin
         .from("inscripciones")
-        .select(
-            "id, categoria, estado, checkin_at, jugador_1, jugador_2, prueba_id, prueba:pruebas(nombre, fecha_inicio)"
-        )
+        .select("id, categoria, estado, checkin_at, jugador_1, jugador_2, prueba_id, prueba:pruebas(nombre, fecha_inicio)")
         .or(`jugador_1.eq.${id},jugador_2.eq.${id}`)
         .order("created_at", { ascending: false });
     if (errorInsc) throw new Error(errorInsc.message);
@@ -207,22 +183,20 @@ export async function cargarFichaJugador(id: string): Promise<FichaJugador | nul
         prueba: { nombre: string; fecha_inicio: string } | null;
     }[];
 
-    const companeros = [
-        ...new Set(
-            filasInsc
-                .map((i) => (i.jugador_1 === id ? i.jugador_2 : i.jugador_1))
-                .filter((x): x is string => Boolean(x))
-        ),
-    ];
+    const companeros = [...new Set(
+        filasInsc
+            .map((i) => (i.jugador_1 === id ? i.jugador_2 : i.jugador_1))
+            .filter((x): x is string => Boolean(x))
+    )];
     const nombres = new Map<string, string>();
     if (companeros.length > 0) {
-        const { data: pf, error: errorPf } = await admin
-            .from("perfiles")
-            .select("id, nombre")
+        const { data: otros, error: errorOtros } = await admin
+            .from("jugadores")
+            .select("id, nombre, apellidos")
             .in("id", companeros);
-        if (errorPf) throw new Error(errorPf.message);
-        for (const p of (pf ?? []) as { id: string; nombre: string }[]) {
-            nombres.set(p.id, p.nombre || "Jugador");
+        if (errorOtros) throw new Error(errorOtros.message);
+        for (const otro of (otros ?? []) as { id: string; nombre: string; apellidos: string }[]) {
+            nombres.set(otro.id, [otro.nombre, otro.apellidos].filter(Boolean).join(" ").trim() || "Jugador");
         }
     }
 
@@ -234,9 +208,9 @@ export async function cargarFichaJugador(id: string): Promise<FichaJugador | nul
     if (errorPuntos) throw new Error(errorPuntos.message);
 
     const { data: consData, error: errorCons } = await admin
-        .from("consentimientos")
+        .from("consentimientos_inscripcion")
         .select("id, tipo, concedido, documento_id, registrado_at")
-        .eq("perfil_id", id)
+        .eq("jugador_id", id)
         .order("registrado_at", { ascending: false });
     if (errorCons) throw new Error(errorCons.message);
 
@@ -252,17 +226,16 @@ export async function cargarFichaJugador(id: string): Promise<FichaJugador | nul
     const estadisticas = await estadisticasHistoricas(id);
 
     return {
-        perfil: {
-            id: perfil.id,
-            nombre: perfil.nombre || "Sin nombre",
-            email: usuario.user?.email ?? null,
-            rol: perfil.rol,
-            visible: perfil.visibilidad_publica,
-            talla: perfil.talla_camiseta,
-            consentimientoImagen: perfil.consentimiento_imagen,
-            onboardingAt: perfil.onboarding_completado_at,
-            creadoAt: perfil.created_at,
-            datosDeportivos: (perfil.datos_deportivos as Record<string, unknown>) ?? null,
+        jugador: {
+            id: jugador.id,
+            codigo: jugador.codigo_jugador,
+            nombre: jugador.nombre,
+            apellidos: jugador.apellidos,
+            email: jugador.correo,
+            telefono: jugador.telefono,
+            activo: jugador.activo,
+            visible: jugador.visibilidad_publica,
+            creadoAt: jugador.created_at,
         },
         nivel: progresoDeJugador(estadisticas),
         estadisticas,

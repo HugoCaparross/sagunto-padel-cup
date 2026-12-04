@@ -32,18 +32,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   let noticiasRes;
   let pruebasRes;
-  let jugadoresRes;
   try {
-    [noticiasRes, pruebasRes, jugadoresRes] = await Promise.all([
+    [noticiasRes, pruebasRes] = await Promise.all([
       admin.from("noticias").select("slug, updated_at").eq("publicada", true),
       admin.from("pruebas").select("slug, fecha_fin").neq("estado", "proxima"),
-      admin.from("perfiles").select("slug, created_at").eq("visibilidad_publica", true),
     ]);
   } catch (e) {
     return sinConsultaDisponible(e instanceof Error ? e.message : "error desconocido");
   }
 
-  const fallo = [noticiasRes, pruebasRes, jugadoresRes].find((r) => r.error);
+  const fallo = [noticiasRes, pruebasRes].find((r) => r.error);
   if (fallo?.error) {
     return sinConsultaDisponible(fallo.error.message);
   }
@@ -62,17 +60,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.7,
   }));
 
-  // Solo jugadores con perfil público; la ficha usa slug legible.
-  const entradasJugadores: MetadataRoute.Sitemap = (jugadoresRes.data ?? []).flatMap((j) =>
-    j.slug
-      ? [{
-        url: url(`/jugadores/${j.slug}`),
-        lastModified: new Date(j.created_at),
-        changeFrequency: "weekly" as const,
-        priority: 0.5,
-      }]
-      : []
-  );
-
-  return [...entradasFijas(), ...entradasNoticias, ...entradasPruebas, ...entradasJugadores];
+  return [...entradasFijas(), ...entradasNoticias, ...entradasPruebas];
 }

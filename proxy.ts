@@ -1,7 +1,12 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { actualizarSesion } from "@/lib/supabase/middleware";
 
-const RUTAS_RETIRADAS = ["/cuenta", "/buscar-pareja"];
+const RUTAS_RETIRADAS = [
+    "/cuenta",
+    "/buscar-pareja",
+    "/jugadores",
+    "/onboarding",
+];
 const RUTAS_ADMIN = ["/admin"];
 const RUTAS_SOLO_INVITADO = ["/login", "/registro", "/recuperar"];
 
@@ -14,7 +19,15 @@ export async function proxy(request: NextRequest) {
 
     if (empiezaPor(RUTAS_RETIRADAS)) {
         const url = request.nextUrl.clone();
-        url.pathname = "/";
+
+        if (empiezaPor(["/jugadores"])) {
+            url.pathname = "/ranking";
+        } else if (empiezaPor(["/buscar-pareja"])) {
+            url.pathname = "/calendario";
+        } else {
+            url.pathname = "/";
+        }
+
         url.search = "";
         return NextResponse.redirect(url);
     }

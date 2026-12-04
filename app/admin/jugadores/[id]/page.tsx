@@ -36,16 +36,7 @@ export default async function PaginaFichaJugador({ params }: Props) {
     const ficha = await cargarFichaJugador(id);
     if (!ficha) notFound();
 
-    const { perfil, nivel, estadisticas } = ficha;
-    const datos = perfil.datosDeportivos
-        ? Object.entries(perfil.datosDeportivos).flatMap(([clave, valor]) => {
-            if (clave === "otros" && valor && typeof valor === "object") {
-                return Object.entries(valor as Record<string, string>);
-            }
-            if (valor === null || valor === "" || typeof valor === "object") return [];
-            return [[clave, String(valor)] as [string, string]];
-        })
-        : [];
+    const { jugador, nivel, estadisticas } = ficha;
 
     return (
         <main className="space-y-6">
@@ -53,28 +44,25 @@ export default async function PaginaFichaJugador({ params }: Props) {
                 <Link href="/admin/jugadores" className="hover:underline">
                     Jugadores
                 </Link>
-                <span> / {perfil.nombre}</span>
+                <span> / {[jugador.nombre, jugador.apellidos].filter(Boolean).join(" ")}</span>
             </nav>
 
             <header className="flex flex-wrap items-start justify-between gap-4">
                 <div className="space-y-1">
-                    <h1 className="text-2xl font-semibold">{perfil.nombre}</h1>
+                    <h1 className="text-2xl font-semibold">{[jugador.nombre, jugador.apellidos].filter(Boolean).join(" ")}</h1>
                     <p className="text-sm text-[var(--color-muted)]">
-                        {perfil.email ?? "Sin email"} · alta el {fechaLarga(perfil.creadoAt)}
+                        {jugador.email ?? "Sin email"} · alta el {fechaLarga(jugador.creadoAt)}
                     </p>
                 </div>
-                <div className="flex gap-2 text-sm">
-                    {perfil.rol === "organizador" && (
-                        <span className="rounded bg-[var(--color-navy)] px-2 py-1 text-white">Organizador</span>
-                    )}
-                    <span
-                        className={`rounded px-2 py-1 ${perfil.onboardingAt ? "bg-[var(--color-success-bg)] text-[var(--color-success)]" : "bg-[var(--color-warning-bg)] text-[var(--color-warning)]"
-                            }`}
-                    >
-                        {perfil.onboardingAt ? "Perfil completo" : "Perfil sin completar"}
+                <div className="flex flex-wrap gap-2 text-sm">
+                    <span className="rounded bg-[var(--color-surface)] px-2 py-1 text-[var(--color-muted)]">
+                        {jugador.codigo}
+                    </span>
+                    <span className={`rounded px-2 py-1 ${jugador.activo ? "bg-[var(--color-success-bg)] text-[var(--color-success)]" : "bg-[var(--color-surface)] text-[var(--color-muted)]"}`}>
+                        {jugador.activo ? "Activo" : "Inactivo"}
                     </span>
                     <span className="rounded bg-[var(--color-surface)] px-2 py-1 text-[var(--color-muted)]">
-                        {perfil.visible ? "Perfil público" : "Perfil privado"}
+                        {jugador.visible ? "Visible en ranking" : "No visible en ranking"}
                     </span>
                 </div>
             </header>
@@ -106,28 +94,15 @@ export default async function PaginaFichaJugador({ params }: Props) {
                         </dl>
                     </Bloque>
 
-                    <Bloque titulo="Datos del perfil">
+                    <Bloque titulo="Datos de contacto">
                         <dl className="grid grid-cols-2 gap-2 text-sm">
-                            <dt className="text-[var(--color-muted)]">Talla</dt>
-                            <dd className="text-right">{perfil.talla ?? "—"}</dd>
-                            <dt className="text-[var(--color-muted)]">Imagen</dt>
-                            <dd className="text-right">{perfil.consentimientoImagen ? "Autorizada" : "No autorizada"}</dd>
+                            <dt className="text-[var(--color-muted)]">Correo</dt>
+                            <dd className="break-all text-right">{jugador.email ?? "—"}</dd>
+                            <dt className="text-[var(--color-muted)]">Teléfono</dt>
+                            <dd className="text-right">{jugador.telefono ?? "—"}</dd>
+                            <dt className="text-[var(--color-muted)]">Código SPC</dt>
+                            <dd className="text-right">{jugador.codigo}</dd>
                         </dl>
-                    </Bloque>
-
-                    <Bloque titulo="Datos deportivos">
-                        {datos.length === 0 ? (
-                            <p className="text-sm text-[var(--color-muted)]">El jugador no ha rellenado estos datos.</p>
-                        ) : (
-                            <dl className="grid grid-cols-2 gap-2 text-sm">
-                                {datos.map(([clave, valor]) => (
-                                    <div key={clave} className="contents">
-                                        <dt className="text-[var(--color-muted)]">{clave}</dt>
-                                        <dd className="text-right">{valor}</dd>
-                                    </div>
-                                ))}
-                            </dl>
-                        )}
                     </Bloque>
                 </aside>
 
@@ -210,7 +185,7 @@ export default async function PaginaFichaJugador({ params }: Props) {
                                         <span>
                                             {ETIQUETA_CONSENTIMIENTO[c.tipo] ?? c.tipo}:{" "}
                                             <span className={c.concedido ? "text-[var(--color-success)]" : "text-[var(--color-danger)]"}>
-                                                {c.concedido ? "aceptado" : "retirado"}
+                                                {c.concedido ? "aceptado" : "no autorizado"}
                                             </span>
                                             {c.titulo && (
                                                 <span className="text-[var(--color-muted)]">
