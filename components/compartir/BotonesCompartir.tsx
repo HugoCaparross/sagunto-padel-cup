@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 
 type Props = {
     titulo: string;
@@ -52,11 +52,12 @@ const CLASE_BOTON =
 
 export default function BotonesCompartir({ titulo, texto, url, className = "" }: Props) {
     const [mensaje, setMensaje] = useState("");
-    const [nativoDisponible, setNativoDisponible] = useState(false);
-
-    useEffect(() => {
-        setNativoDisponible(typeof navigator !== "undefined" && typeof navigator.share === "function");
-    }, []);
+    // La API nativa solo existe en el navegador: en el servidor se asume no disponible.
+    const nativoDisponible = useSyncExternalStore(
+        () => () => { },
+        () => typeof navigator !== "undefined" && typeof navigator.share === "function",
+        () => false
+    );
 
     function enlace(): string {
         return url ?? window.location.href;

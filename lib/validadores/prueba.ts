@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { CATEGORIAS } from "@/lib/constantes";
+import { MENSAJE_TEMPORADA_CERRADA, rangoPermitidoEnTemporada } from "@/lib/pruebas/temporada";
 
 const FECHA = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Fecha no válida");
 const HORA = z.string().regex(/^\d{2}:\d{2}$/, "Hora no válida (HH:MM)");
@@ -30,6 +31,10 @@ export const esquemaCrearPrueba = z
     .refine((d) => d.fechaFin >= d.fechaInicio, {
         message: "La fecha de fin no puede ser anterior a la de inicio",
         path: ["fechaFin"],
+    })
+    .refine((d) => rangoPermitidoEnTemporada(d.fechaInicio, d.fechaFin), {
+        message: MENSAJE_TEMPORADA_CERRADA,
+        path: ["fechaInicio"],
     })
     .refine((d) => d.horaFin > d.horaInicio, {
         message: "La hora de fin debe ser posterior a la de inicio",

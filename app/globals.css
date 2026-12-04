@@ -139,16 +139,26 @@
     }
 }
 
+
 .google-icon {
-    display: inline-block;
+    display: inline-flex;
     flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
     width: 1em;
     height: 1em;
     font-size: 1.25rem;
+    line-height: 1;
     vertical-align: middle;
     color: inherit;
 }
 
+.google-icon svg {
+    display: block;
+    width: 1em;
+    height: 1em;
+    flex: 0 0 auto;
+}
 
 
 @media (max-width: 767.98px) {

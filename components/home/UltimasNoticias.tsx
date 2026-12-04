@@ -79,7 +79,10 @@ export default function UltimasNoticias({ noticias }: Props) {
                                     <div className={s.newsBody}>
                                         <h3 className={s.newsTitulo}>{n.titulo}</h3>
                                         <div className={s.newsMeta}>
-                                            <span>{n.publicadaAt ? fechaCorta(n.publicadaAt) : ""}</span>
+                                            <span>
+                                                <GoogleIcon name="calendar_month" />
+                                                {n.publicadaAt ? fechaCorta(n.publicadaAt) : ""}
+                                            </span>
                                             <span className={s.newsFlecha} aria-hidden="true">
                                                 <GoogleIcon name="arrow_forward" />
                                             </span>
