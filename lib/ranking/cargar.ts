@@ -1,17 +1,13 @@
-
 import { esCategoria, esRonda, type Categoria } from "@/lib/constantes";
 import { crearClienteAdmin } from "@/lib/supabase/server";
-import { fotoPublicable } from "@/lib/jugadores/fotos-publicas";
 import {
     calcularRanking,
     type FilaRanking,
     type RegistroPartido,
     type RegistroPuntos,
 } from "@/lib/ranking/calcular";
-import { ErrorLectura, leerTodas } from "@/lib/supabase/paginar";
+import { leerTodas } from "@/lib/supabase/paginar";
 
-// Ranking público: cada fila es un jugador.
-// Si el jugador no tiene visibilidad pública, el nombre queda oculto.
 export type FilaRankingPublico = FilaRanking & {
     nombre: string;
     visible: boolean;
@@ -29,17 +25,11 @@ type FilaInscripcion = {
     jugador_2: string | null;
 };
 
-type FilaPerfil = {
+type FilaJugador = {
     id: string;
     nombre: string;
+    apellidos: string;
     visibilidad_publica: boolean;
-};
-
-type FilaFotoPerfil = {
-    id: string;
-    foto_perfil_path: string | null;
-    visibilidad_publica: boolean;
-    consentimiento_imagen: boolean;
 };
 
 type FilaPuntos = {
@@ -72,8 +62,6 @@ export type DatosRanking = {
     >;
 };
 
-// Lee las tablas del circuito y devuelve los registros por jugador.
-// El Máster Final no computa para el ranking de temporada salvo que se pida.
 export async function cargarDatosRanking(
     opciones: { incluirMaster?: boolean } = {}
 ): Promise<DatosRanking> {
@@ -98,7 +86,6 @@ export async function cargarDatosRanking(
         }
     }
 
-    // Inscripción -> jugadores que la forman.
     const jugadoresDeInscripcion = new Map<string, string[]>();
 
     const filasInscripciones = await leerTodas<FilaInscripcion>(
@@ -119,50 +106,14 @@ export async function cargarDatosRanking(
         jugadoresDeInscripcion.set(i.id, jugadores);
     }
 
-    // Perfiles de jugadores.
-    // No se consulta slug porque no existe en la tabla perfiles.
-    const filasPerfiles = await leerTodas<FilaPerfil>(
-        "perfiles",
+    const filasJugadores = await leerTodas<FilaJugador>(
+        "jugadores",
         (desde, hasta) =>
             supabase
-                .from("perfiles")
-                .select("id, nombre, visibilidad_publica")
+                .from("jugadores")
+                .select("id, nombre, apellidos, visibilidad_publica")
                 .order("id")
                 .range(desde, hasta)
-    );
-
-    // Fotografías de perfil.
-    // Si la migración de fotos no está aplicada, la columna no existe (42703):
-    // en ese caso el ranking sigue funcionando sin fotos.
-    let fotosData: FilaFotoPerfil[] = [];
-
-    try {
-        fotosData = await leerTodas<FilaFotoPerfil>(
-            "fotos de perfil",
-            (desde, hasta) =>
-                supabase
-                    .from("perfiles")
-                    .select(
-                        "id, foto_perfil_path, visibilidad_publica, consentimiento_imagen"
-                    )
-                    .order("id")
-                    .range(desde, hasta)
-        );
-    } catch (error) {
-        if (error instanceof ErrorLectura && error.codigo === "42703") {
-            console.warn(
-                "[ranking] Falta la columna perfiles.foto_perfil_path; aplica la migración de fotos de perfil."
-            );
-        } else {
-            throw error;
-        }
-    }
-
-    const rutasFotos = new Map(
-        fotosData.map((fila) => [
-            fila.id,
-            fila,
-        ])
     );
 
     const perfiles = new Map<
@@ -174,21 +125,17 @@ export async function cargarDatosRanking(
         }
     >();
 
-    for (const p of filasPerfiles) {
-        perfiles.set(p.id, {
-            nombre: p.nombre,
-            visible: p.visibilidad_publica,
-            fotoPath: fotoPublicable({
-                ...(rutasFotos.get(p.id) ?? {
-                    foto_perfil_path: null,
-                    visibilidad_publica: false,
-                    consentimiento_imagen: false,
-                }),
-            }),
+    for (const jugador of filasJugadores) {
+        perfiles.set(jugador.id, {
+            nombre: [jugador.nombre, jugador.apellidos]
+                .filter(Boolean)
+                .join(" ")
+                .trim(),
+            visible: jugador.visibilidad_publica,
+            fotoPath: null,
         });
     }
 
-    // Puntos: ya vienen por jugador desde puntos_prueba.
     const puntos: RegistroPuntos[] = [];
 
     const filasPuntos = await leerTodas<FilaPuntos>(
@@ -217,8 +164,6 @@ export async function cargarDatosRanking(
         });
     }
 
-    // Partidos jugados: cada jugador de la pareja ganadora suma una victoria,
-    // cada jugador de la perdedora suma una derrota.
     const partidos: RegistroPartido[] = [];
 
     const filasPartidos = await leerTodas<FilaPartido>(
@@ -268,15 +213,12 @@ export async function cargarDatosRanking(
     };
 }
 
-// Fecha de hoy en Europe/Madrid, formato yyyy-mm-dd.
 export function hoyEnMadrid(): string {
     return new Date().toLocaleDateString("sv-SE", {
         timeZone: "Europe/Madrid",
     });
 }
 
-// Ranking público de una categoría.
-// Cada fila representa a un jugador individual.
 export async function obtenerRanking(
     categoria: Categoria,
     referencia: string = hoyEnMadrid()

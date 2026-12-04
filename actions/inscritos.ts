@@ -22,7 +22,7 @@ export type FilaInscrito = {
     categoria: Categoria;
     texto: string;
     ocupaPlaza: boolean;
-    estado: EstadoInscripcion | null; // solo se rellena para el organizador
+    estado: EstadoInscripcion | null;
 };
 
 export type ConsultaInscritos =
@@ -46,7 +46,6 @@ type InscritaFila = {
     estado: EstadoInscripcion;
 };
 
-// Cambia el estado de una inscripción solo si está en uno de los estados permitidos.
 async function cambiarEstadoInscripcion(p: {
     inscripcionId: string;
     desde: EstadoInscripcion[];
@@ -56,6 +55,7 @@ async function cambiarEstadoInscripcion(p: {
 }): Promise<AccionInscrito> {
     const usuarioId = await exigirOrganizador();
     if (!usuarioId) return { ok: false, error: "No autorizado" };
+
     const admin: Admin = crearClienteAdmin();
 
     const { data: insc, error } = await admin
@@ -63,15 +63,21 @@ async function cambiarEstadoInscripcion(p: {
         .select("id, estado")
         .eq("id", p.inscripcionId)
         .maybeSingle<{ id: string; estado: EstadoInscripcion }>();
+
     if (error) return { ok: false, error: error.message };
     if (!insc) return { ok: false, error: "Inscripción no encontrada" };
-    if (!p.desde.includes(insc.estado)) return { ok: false, error: p.mensajeError };
+    if (!p.desde.includes(insc.estado)) {
+        return { ok: false, error: p.mensajeError };
+    }
 
     const { error: errorUpdate } = await admin
         .from("inscripciones")
         .update({ estado: p.hasta })
         .eq("id", p.inscripcionId);
-    if (errorUpdate) return { ok: false, error: errorUpdate.message };
+
+    if (errorUpdate) {
+        return { ok: false, error: errorUpdate.message };
+    }
 
     const errorAuditoria = await registrarAuditoria({
         usuarioId,
@@ -81,21 +87,27 @@ async function cambiarEstadoInscripcion(p: {
         antes: { estado: insc.estado },
         despues: { estado: p.hasta },
     });
-    if (errorAuditoria) return { ok: false, error: errorAuditoria };
+
+    if (errorAuditoria) {
+        return { ok: false, error: errorAuditoria };
+    }
 
     revalidatePath("/admin/inscripciones");
     revalidatePath("/admin/pruebas");
     revalidatePath("/cuenta/inscripciones");
+
     return { ok: true };
 }
 
-// ---------------------------------------------------------
-// 1. Confirmar una inscripción pendiente (avisa por email)
-// ---------------------------------------------------------
-export async function confirmarInscripcion(entrada: unknown): Promise<AccionInscrito> {
+export async function confirmarInscripcion(
+    entrada: unknown
+): Promise<AccionInscrito> {
     try {
         const parseo = esquemaId.safeParse(entrada);
-        if (!parseo.success) return { ok: false, error: parseo.error.issues[0].message };
+        if (!parseo.success) {
+            return { ok: false, error: parseo.error.issues[0].message };
+        }
+
         const { inscripcionId } = parseo.data;
 
         const res = await cambiarEstadoInscripcion({
@@ -106,45 +118,54 @@ export async function confirmarInscripcion(entrada: unknown): Promise<AccionInsc
             mensajeError: "Solo se confirman inscripciones pendientes",
         });
 
-        if (res.ok) await notificarInscripcion(inscripcionId, "confirmada");
+        if (res.ok) {
+            await notificarInscripcion(inscripcionId, "confirmada");
+        }
+
         return res;
     } catch (e) {
-        return { ok: false, error: e instanceof Error ? e.message : "Error inesperado" };
+        return {
+            ok: false,
+            error: e instanceof Error ? e.message : "Error inesperado",
+        };
     }
 }
 
-// ---------------------------------------------------------
-// 2. Marcar como pagada en la prueba (pago en efectivo, sin importe guardado)
-// No envía email: el pago se da en persona el día de la prueba.
-// ---------------------------------------------------------
-export async function marcarPagadaEnPrueba(entrada: unknown): Promise<AccionInscrito> {
+export async function marcarPagadaEnPrueba(
+    entrada: unknown
+): Promise<AccionInscrito> {
     try {
         const parseo = esquemaId.safeParse(entrada);
-        if (!parseo.success) return { ok: false, error: parseo.error.issues[0].message };
+        if (!parseo.success) {
+            return { ok: false, error: parseo.error.issues[0].message };
+        }
 
         return await cambiarEstadoInscripcion({
             inscripcionId: parseo.data.inscripcionId,
             desde: ["pendiente", "confirmada"],
             hasta: "pagada_en_prueba",
             accion: "marcar_pagada_en_prueba",
-            mensajeError: "Solo se marcan como pagadas las inscripciones pendientes o confirmadas",
+            mensajeError:
+                "Solo se marcan como pagadas las inscripciones pendientes o confirmadas",
         });
     } catch (e) {
-        return { ok: false, error: e instanceof Error ? e.message : "Error inesperado" };
+        return {
+            ok: false,
+            error: e instanceof Error ? e.message : "Error inesperado",
+        };
     }
 }
 
-// ---------------------------------------------------------
-// 3. Lista de inscritos
-// Organizador: todo, con estado y nombres completos.
-// Público: solo cuando las inscripciones están cerradas, y nombres según visibilidad.
-// ---------------------------------------------------------
-export async function listarInscritos(entrada: unknown): Promise<ConsultaInscritos> {
+export async function listarInscritos(
+    entrada: unknown
+): Promise<ConsultaInscritos> {
     try {
         const parseo = esquemaListar.safeParse(entrada);
-        if (!parseo.success) return { ok: false, error: parseo.error.issues[0].message };
-        const { pruebaId, categoria } = parseo.data;
+        if (!parseo.success) {
+            return { ok: false, error: parseo.error.issues[0].message };
+        }
 
+        const { pruebaId, categoria } = parseo.data;
         const esOrganizador = (await exigirOrganizador()) !== null;
         const admin: Admin = crearClienteAdmin();
 
@@ -153,10 +174,19 @@ export async function listarInscritos(entrada: unknown): Promise<ConsultaInscrit
             .select("estado")
             .eq("id", pruebaId)
             .maybeSingle<{ estado: EstadoPrueba }>();
-        if (errorPrueba) return { ok: false, error: errorPrueba.message };
-        if (!prueba) return { ok: false, error: "Prueba no encontrada" };
 
-        if (!esOrganizador && !ESTADOS_CON_INSCRITOS_PUBLICOS.includes(prueba.estado)) {
+        if (errorPrueba) {
+            return { ok: false, error: errorPrueba.message };
+        }
+
+        if (!prueba) {
+            return { ok: false, error: "Prueba no encontrada" };
+        }
+
+        if (
+            !esOrganizador &&
+            !ESTADOS_CON_INSCRITOS_PUBLICOS.includes(prueba.estado)
+        ) {
             return {
                 ok: false,
                 error: "Los inscritos se publicarán cuando se cierren las inscripciones",
@@ -170,7 +200,10 @@ export async function listarInscritos(entrada: unknown): Promise<ConsultaInscrit
             .neq("estado", "retirada")
             .order("created_at", { ascending: true });
 
-        const { data, error } = categoria ? await base.eq("categoria", categoria) : await base;
+        const { data, error } = categoria
+            ? await base.eq("categoria", categoria)
+            : await base;
+
         if (error) return { ok: false, error: error.message };
 
         const filasBD = (data ?? []) as InscritaFila[];
@@ -178,32 +211,52 @@ export async function listarInscritos(entrada: unknown): Promise<ConsultaInscrit
         const ids = [
             ...new Set(
                 filasBD.flatMap((i) =>
-                    [i.jugador_1, i.jugador_2].filter((x): x is string => Boolean(x))
+                    [i.jugador_1, i.jugador_2].filter(
+                        (x): x is string => Boolean(x)
+                    )
                 )
             ),
         ];
 
-        const perfiles = new Map<string, { nombre: string; visible: boolean }>();
-        if (ids.length > 0) {
-            const { data: pf, error: errorPf } = await admin
-                .from("perfiles")
-                .select("id, nombre, visibilidad_publica")
-                .in("id", ids);
-            if (errorPf) return { ok: false, error: errorPf.message };
+        const jugadores = new Map<
+            string,
+            { nombre: string; visible: boolean }
+        >();
 
-            for (const p of (pf ?? []) as {
+        if (ids.length > 0) {
+            const { data: filasJugadores, error: errorJugadores } = await admin
+                .from("jugadores")
+                .select("id, nombre, apellidos, visibilidad_publica")
+                .in("id", ids);
+
+            if (errorJugadores) {
+                return { ok: false, error: errorJugadores.message };
+            }
+
+            for (const jugador of (filasJugadores ?? []) as {
                 id: string;
                 nombre: string;
+                apellidos: string;
                 visibilidad_publica: boolean;
             }[]) {
-                perfiles.set(p.id, { nombre: p.nombre, visible: p.visibilidad_publica });
+                jugadores.set(jugador.id, {
+                    nombre: [jugador.nombre, jugador.apellidos]
+                        .filter(Boolean)
+                        .join(" ")
+                        .trim(),
+                    visible: jugador.visibilidad_publica,
+                });
             }
         }
 
         const nombre = (id: string): string => {
-            const p = perfiles.get(id);
-            if (!p) return "Jugador";
-            if (esOrganizador || p.visible) return p.nombre || "Jugador";
+            const jugador = jugadores.get(id);
+            if (!jugador) return "Jugador";
+
+            if (esOrganizador || jugador.visible) {
+                return jugador.nombre || "Jugador";
+            }
+
             return "Jugador privado";
         };
 
@@ -213,12 +266,17 @@ export async function listarInscritos(entrada: unknown): Promise<ConsultaInscrit
             texto: i.jugador_2
                 ? `${nombre(i.jugador_1)} / ${nombre(i.jugador_2)}`
                 : `${nombre(i.jugador_1)} (sin pareja)`,
-            ocupaPlaza: (ESTADOS_QUE_OCUPAN_PLAZA as readonly string[]).includes(i.estado),
+            ocupaPlaza: (
+                ESTADOS_QUE_OCUPAN_PLAZA as readonly string[]
+            ).includes(i.estado),
             estado: esOrganizador ? i.estado : null,
         }));
 
         return { ok: true, filas, esOrganizador };
     } catch (e) {
-        return { ok: false, error: e instanceof Error ? e.message : "Error inesperado" };
+        return {
+            ok: false,
+            error: e instanceof Error ? e.message : "Error inesperado",
+        };
     }
 }

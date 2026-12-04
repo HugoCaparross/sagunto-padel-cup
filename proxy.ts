@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { actualizarSesion } from "@/lib/supabase/middleware";
 
-const RUTAS_JUGADOR = ["/cuenta", "/inscribirse", "/buscar-pareja"];
+const RUTAS_RETIRADAS = ["/cuenta", "/buscar-pareja"];
 const RUTAS_ADMIN = ["/admin"];
 const RUTAS_SOLO_INVITADO = ["/login", "/registro", "/recuperar"];
 
@@ -12,15 +12,21 @@ export async function proxy(request: NextRequest) {
     const empiezaPor = (lista: string[]) =>
         lista.some((r) => ruta === r || ruta.startsWith(r + "/"));
 
-    // 1. Rutas que requieren sesión
-    if ((empiezaPor(RUTAS_JUGADOR) || empiezaPor(RUTAS_ADMIN)) && !user) {
+    if (empiezaPor(RUTAS_RETIRADAS)) {
+        const url = request.nextUrl.clone();
+        url.pathname = "/";
+        url.search = "";
+        return NextResponse.redirect(url);
+    }
+
+    // La inscripción es pública. Solo el panel de organización exige sesión.
+    if (empiezaPor(RUTAS_ADMIN) && !user) {
         const url = request.nextUrl.clone();
         url.pathname = "/login";
         url.searchParams.set("siguiente", ruta);
         return NextResponse.redirect(url);
     }
 
-    // 2. Rutas solo para organizador
     if (empiezaPor(RUTAS_ADMIN)) {
         const { data: perfil } = await supabase
             .from("perfiles")
@@ -30,15 +36,22 @@ export async function proxy(request: NextRequest) {
 
         if (perfil?.rol !== "organizador") {
             const url = request.nextUrl.clone();
-            url.pathname = "/cuenta";
+            url.pathname = "/";
+            url.search = "";
             return NextResponse.redirect(url);
         }
     }
 
-    // 3. Usuarios con sesión no deben ver login, registro ni recuperación
     if (empiezaPor(RUTAS_SOLO_INVITADO) && user) {
+        const { data: perfil } = await supabase
+            .from("perfiles")
+            .select("rol")
+            .eq("id", user.id)
+            .maybeSingle();
+
         const url = request.nextUrl.clone();
-        url.pathname = "/cuenta";
+        url.pathname = perfil?.rol === "organizador" ? "/admin" : "/";
+        url.search = "";
         return NextResponse.redirect(url);
     }
 

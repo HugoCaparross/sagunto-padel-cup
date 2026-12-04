@@ -90,7 +90,9 @@ export async function listarPruebasPublicas(): Promise<PruebaPublica[]> {
                 "id, slug, nombre, estado, fecha_inicio, fecha_fin, inscripciones_abren_at, inscripciones_cierran_at, hora_inicio, hora_fin, sede, sede_url, precio_pareja_centimos, es_master, plazas_maximas"
             )
             .order("fecha_inicio", { ascending: true }),
+
         supabase.from("prueba_categorias").select("prueba_id, categoria"),
+
         supabase.from("v_ocupacion").select("prueba_id, ocupadas"),
     ]);
 
@@ -99,15 +101,26 @@ export async function listarPruebasPublicas(): Promise<PruebaPublica[]> {
     if (ocupRes.error) throw new Error(ocupRes.error.message);
 
     const categoriasDe = new Map<string, Categoria[]>();
-    for (const c of (catsRes.data ?? []) as { prueba_id: string; categoria: Categoria }[]) {
+
+    for (const c of (catsRes.data ?? []) as {
+        prueba_id: string;
+        categoria: Categoria;
+    }[]) {
         const lista = categoriasDe.get(c.prueba_id) ?? [];
         lista.push(c.categoria);
         categoriasDe.set(c.prueba_id, lista);
     }
 
     const ocupadasDe = new Map<string, number>();
-    for (const o of (ocupRes.data ?? []) as { prueba_id: string; ocupadas: number }[]) {
-        ocupadasDe.set(o.prueba_id, (ocupadasDe.get(o.prueba_id) ?? 0) + o.ocupadas);
+
+    for (const o of (ocupRes.data ?? []) as {
+        prueba_id: string;
+        ocupadas: number;
+    }[]) {
+        ocupadasDe.set(
+            o.prueba_id,
+            (ocupadasDe.get(o.prueba_id) ?? 0) + o.ocupadas
+        );
     }
 
     return ((pruebasRes.data ?? []) as PruebaRow[]).map((p) => ({
@@ -126,12 +139,17 @@ export async function listarPruebasPublicas(): Promise<PruebaPublica[]> {
         precioCentimos: p.precio_pareja_centimos,
         esMaster: p.es_master,
         plazasMaximas: p.plazas_maximas,
-        plazasLibres: Math.max(0, p.plazas_maximas - (ocupadasDe.get(p.id) ?? 0)),
-        categorias: CATEGORIAS.filter((c) => (categoriasDe.get(p.id) ?? []).includes(c)),
+        plazasLibres: Math.max(
+            0,
+            p.plazas_maximas - (ocupadasDe.get(p.id) ?? 0)
+        ),
+        categorias: CATEGORIAS.filter((c) =>
+            (categoriasDe.get(p.id) ?? []).includes(c)
+        ),
     }));
 }
 
-// Texto de cada pareja de una inscripción, con la privacidad aplicada.
+// Nombres públicos de las parejas según la preferencia de visibilidad de cada jugador.
 async function textosDeParejas(ids: string[]): Promise<Map<string, string>> {
     const mapa = new Map<string, string>();
     if (ids.length === 0) return mapa;
@@ -142,29 +160,52 @@ async function textosDeParejas(ids: string[]): Promise<Map<string, string>> {
         .from("inscripciones")
         .select("id, jugador_1, jugador_2")
         .in("id", ids);
+
     if (errorInsc) throw new Error(errorInsc.message);
 
-    const filas = (insc ?? []) as { id: string; jugador_1: string; jugador_2: string | null }[];
+    const filas = (insc ?? []) as {
+        id: string;
+        jugador_1: string;
+        jugador_2: string | null;
+    }[];
+
     const jugadores = [
         ...new Set(
-            filas.flatMap((i) => [i.jugador_1, i.jugador_2].filter((x): x is string => Boolean(x)))
+            filas.flatMap((i) =>
+                [i.jugador_1, i.jugador_2].filter(
+                    (x): x is string => Boolean(x)
+                )
+            )
         ),
     ];
 
     const nombres = new Map<string, string>();
-    if (jugadores.length > 0) {
-        const { data: perfiles, error: errorPerfiles } = await admin
-            .from("perfiles")
-            .select("id, nombre, visibilidad_publica")
-            .in("id", jugadores);
-        if (errorPerfiles) throw new Error(errorPerfiles.message);
 
-        for (const p of (perfiles ?? []) as {
+    if (jugadores.length > 0) {
+        const { data: filasJugadores, error: errorJugadores } = await admin
+            .from("jugadores")
+            .select("id, nombre, apellidos, visibilidad_publica")
+            .in("id", jugadores);
+
+        if (errorJugadores) throw new Error(errorJugadores.message);
+
+        for (const jugador of (filasJugadores ?? []) as {
             id: string;
             nombre: string;
+            apellidos: string;
             visibilidad_publica: boolean;
         }[]) {
-            nombres.set(p.id, p.visibilidad_publica ? p.nombre || "Jugador" : "Jugador privado");
+            const nombreCompleto = [jugador.nombre, jugador.apellidos]
+                .filter(Boolean)
+                .join(" ")
+                .trim();
+
+            nombres.set(
+                jugador.id,
+                jugador.visibilidad_publica
+                    ? nombreCompleto || "Jugador"
+                    : "Jugador privado"
+            );
         }
     }
 
@@ -173,17 +214,23 @@ async function textosDeParejas(ids: string[]): Promise<Map<string, string>> {
             .filter((x): x is string => Boolean(x))
             .map((id) => nombres.get(id) ?? "Jugador")
             .join(" / ");
+
         mapa.set(i.id, texto);
     }
+
     return mapa;
 }
 
-function formatearResultado(sets: [number, number][] | null): string | null {
+function formatearResultado(
+    sets: [number, number][] | null
+): string | null {
     if (!sets || sets.length === 0) return null;
     return sets.map(([a, b]) => `${a}-${b}`).join(" × ");
 }
 
-export async function cargarPartidosPublicos(pruebaId: string): Promise<PartidoPublico[]> {
+export async function cargarPartidosPublicos(
+    pruebaId: string
+): Promise<PartidoPublico[]> {
     const supabase = await crearClienteServidor();
 
     const { data, error } = await supabase
@@ -193,6 +240,7 @@ export async function cargarPartidosPublicos(pruebaId: string): Promise<PartidoP
         )
         .eq("prueba_id", pruebaId)
         .order("orden", { ascending: true });
+
     if (error) throw new Error(error.message);
 
     const filas = ((data ?? []) as unknown as PartidoRow[]).filter(
@@ -201,18 +249,27 @@ export async function cargarPartidosPublicos(pruebaId: string): Promise<PartidoP
 
     const idsInscripcion = [
         ...new Set(
-            filas.flatMap((f) => [f.inscripcion_a, f.inscripcion_b]).filter((x): x is string => Boolean(x))
+            filas.flatMap((f) =>
+                [f.inscripcion_a, f.inscripcion_b].filter(
+                    (x): x is string => Boolean(x)
+                )
+            )
         ),
     ];
+
     const textos = await textosDeParejas(idsInscripcion);
 
-    const ladoDe = (inscripcion: string | null, origen: string | null): string => {
+    const ladoDe = (
+        inscripcion: string | null,
+        origen: string | null
+    ): string => {
         if (inscripcion) return textos.get(inscripcion) ?? POR_DEFINIR;
         return origen ? POR_DEFINIR : POR_DEFINIR;
     };
 
     return filas.map((f) => {
         const cita = f.inicio ? desdeInstante(f.inicio) : null;
+
         return {
             id: f.id,
             categoria: f.categoria,
@@ -222,7 +279,9 @@ export async function cargarPartidosPublicos(pruebaId: string): Promise<PartidoP
             ronda: f.ronda,
             ladoA: ladoDe(f.inscripcion_a, f.origen_a),
             ladoB: ladoDe(f.inscripcion_b, f.origen_b),
-            resultado: f.ganador_id ? formatearResultado(f.resultado) : null,
+            resultado: f.ganador_id
+                ? formatearResultado(f.resultado)
+                : null,
             sets: f.ganador_id ? f.resultado : null,
             pista: f.pista?.numero ?? null,
             fecha: cita?.fecha ?? null,
@@ -237,8 +296,9 @@ export type UltimoResultado = {
     partido: PartidoPublico & { resultado: string };
 };
 
-// Últimos partidos con marcador publicado, de cualquier prueba del circuito.
-export async function listarUltimosResultados(limite = 3): Promise<UltimoResultado[]> {
+export async function listarUltimosResultados(
+    limite = 3
+): Promise<UltimoResultado[]> {
     const supabase = await crearClienteServidor();
 
     const { data, error } = await supabase
@@ -250,27 +310,44 @@ export async function listarUltimosResultados(limite = 3): Promise<UltimoResulta
         .or("ronda.is.null,ronda.neq.automatico")
         .order("inicio", { ascending: false, nullsFirst: false })
         .limit(limite);
+
     if (error) throw new Error(error.message);
 
-    const filas = (data ?? []) as unknown as (PartidoRow & { prueba_id: string })[];
-    const pruebas = new Map((await listarPruebasPublicas()).map((p) => [p.id, p]));
+    const filas = (data ?? []) as unknown as (
+        PartidoRow & { prueba_id: string }
+    )[];
+
+    const pruebas = new Map(
+        (await listarPruebasPublicas()).map((p) => [p.id, p])
+    );
 
     const idsInscripcion = [
         ...new Set(
-            filas.flatMap((f) => [f.inscripcion_a, f.inscripcion_b]).filter((x): x is string => Boolean(x))
+            filas.flatMap((f) =>
+                [f.inscripcion_a, f.inscripcion_b].filter(
+                    (x): x is string => Boolean(x)
+                )
+            )
         ),
     ];
+
     const textos = await textosDeParejas(idsInscripcion);
+
     const ladoDe = (inscripcion: string | null): string =>
-        inscripcion ? textos.get(inscripcion) ?? POR_DEFINIR : POR_DEFINIR;
+        inscripcion
+            ? textos.get(inscripcion) ?? POR_DEFINIR
+            : POR_DEFINIR;
 
     const resultados: UltimoResultado[] = [];
+
     for (const f of filas) {
         const prueba = pruebas.get(f.prueba_id);
         const marcador = formatearResultado(f.resultado);
+
         if (!prueba || !marcador) continue;
 
         const cita = f.inicio ? desdeInstante(f.inicio) : null;
+
         resultados.push({
             pruebaNombre: prueba.nombre,
             pruebaSlug: prueba.slug,
@@ -291,5 +368,6 @@ export async function listarUltimosResultados(limite = 3): Promise<UltimoResulta
             },
         });
     }
+
     return resultados;
 }

@@ -13,7 +13,6 @@ import {
     esquemaNuevaContrasena,
     esquemaOnboarding,
     esquemaRecuperar,
-    esquemaRegistro,
 } from "@/lib/validadores/auth";
 
 export type AccionAuth = { ok: true; destino: string } | { ok: false; error: string };
@@ -38,47 +37,44 @@ export async function iniciarSesion(entrada: unknown): Promise<AccionAuth> {
         email: parseo.data.email,
         password: parseo.data.password,
     });
-    if (error || !data.user) return { ok: false, error: "Email o contraseña incorrectos" };
 
+    if (error || !data.user) {
+        return { ok: false, error: "Email o contraseña incorrectos" };
+    }
+
+    // El acceso de la plataforma queda reservado a la organización.
+    // Los jugadores participarán sin crear una cuenta ni iniciar sesión.
     const { data: perfil } = await supabase
         .from("perfiles")
-        .select("onboarding_completado_at")
+        .select("rol")
         .eq("id", data.user.id)
-        .maybeSingle<{ onboarding_completado_at: string | null }>();
+        .maybeSingle<{ rol: string }>();
 
-    if (!perfil?.onboarding_completado_at) return { ok: true, destino: "/onboarding" };
-    return { ok: true, destino: rutaSegura(parseo.data.siguiente) };
-}
+    if (perfil?.rol !== "organizador") {
+        await supabase.auth.signOut();
 
-// ---------------------------------------------------------
-// Registro: crea la cuenta y envía el email de confirmación
-// ---------------------------------------------------------
-export async function registrarse(entrada: unknown): Promise<AccionAuth> {
-    const parseo = esquemaRegistro.safeParse(entrada);
-    if (!parseo.success) return { ok: false, error: primerError(parseo.error) };
-    const d = parseo.data;
-
-    const supabase = await crearClienteServidor();
-    const { data, error } = await supabase.auth.signUp({
-        email: d.email,
-        password: d.password,
-        options: {
-            data: { nombre: d.nombre },
-            emailRedirectTo: `${SITE()}/confirmar?next=/onboarding`,
-        },
-    });
-
-    if (error) {
         return {
             ok: false,
-            error:
-                "No se pudo crear la cuenta. Si ya tienes una, inicia sesión o recupera tu contraseña.",
+            error: "El acceso está reservado a la organización del circuito.",
         };
     }
 
-    // Si la confirmación de email está desactivada, ya hay sesión
-    if (data.session) return { ok: true, destino: "/onboarding" };
-    return { ok: true, destino: "/verificar" };
+    return {
+        ok: true,
+        destino: rutaSegura(parseo.data.siguiente, "/admin"),
+    };
+}
+
+// ---------------------------------------------------------
+// Registro: desactivado para jugadores
+// ---------------------------------------------------------
+export async function registrarse(_entrada: unknown): Promise<AccionAuth> {
+    // Se conserva temporalmente la exportación para evitar romper imports
+    // antiguos mientras se retiran los componentes de registro.
+    return {
+        ok: false,
+        error: "El registro de jugadores está desactivado. Inscríbete directamente en una prueba.",
+    };
 }
 
 // ---------------------------------------------------------
@@ -86,14 +82,21 @@ export async function registrarse(entrada: unknown): Promise<AccionAuth> {
 // ---------------------------------------------------------
 export async function recuperarContrasena(entrada: unknown): Promise<AccionAuth> {
     const parseo = esquemaRecuperar.safeParse(entrada);
-    if (!parseo.success) return { ok: false, error: primerError(parseo.error) };
+
+    if (!parseo.success) {
+        return { ok: false, error: primerError(parseo.error) };
+    }
 
     const supabase = await crearClienteServidor();
+
     await supabase.auth.resetPasswordForEmail(parseo.data.email, {
         redirectTo: `${SITE()}/confirmar?next=/nueva-contrasena`,
     });
 
-    return { ok: true, destino: "/verificar?tipo=recuperar" };
+    return {
+        ok: true,
+        destino: "/verificar?tipo=recuperar",
+    };
 }
 
 // ---------------------------------------------------------
@@ -101,18 +104,36 @@ export async function recuperarContrasena(entrada: unknown): Promise<AccionAuth>
 // ---------------------------------------------------------
 export async function establecerContrasena(entrada: unknown): Promise<AccionAuth> {
     const parseo = esquemaNuevaContrasena.safeParse(entrada);
-    if (!parseo.success) return { ok: false, error: primerError(parseo.error) };
+
+    if (!parseo.success) {
+        return { ok: false, error: primerError(parseo.error) };
+    }
 
     const supabase = await crearClienteServidor();
+
     const {
         data: { user },
     } = await supabase.auth.getUser();
-    if (!user) return { ok: false, error: "El enlace ha caducado. Pide uno nuevo." };
 
-    const { error } = await supabase.auth.updateUser({ password: parseo.data.password });
-    if (error) return { ok: false, error: ERROR_GENERICO };
+    if (!user) {
+        return {
+            ok: false,
+            error: "El enlace ha caducado. Pide uno nuevo.",
+        };
+    }
 
-    return { ok: true, destino: "/cuenta" };
+    const { error } = await supabase.auth.updateUser({
+        password: parseo.data.password,
+    });
+
+    if (error) {
+        return { ok: false, error: ERROR_GENERICO };
+    }
+
+    return {
+        ok: true,
+        destino: "/cuenta",
+    };
 }
 
 // ---------------------------------------------------------
@@ -121,31 +142,51 @@ export async function establecerContrasena(entrada: unknown): Promise<AccionAuth
 // ---------------------------------------------------------
 export async function completarOnboarding(entrada: unknown): Promise<AccionAuth> {
     const parseo = esquemaOnboarding.safeParse(entrada);
-    if (!parseo.success) return { ok: false, error: primerError(parseo.error) };
+
+    if (!parseo.success) {
+        return { ok: false, error: primerError(parseo.error) };
+    }
+
     const d = parseo.data;
 
     const usuarioId = await usuarioActual();
-    if (!usuarioId) return { ok: false, error: "Tu sesión ha caducado. Vuelve a entrar." };
+
+    if (!usuarioId) {
+        return {
+            ok: false,
+            error: "Tu sesión ha caducado. Vuelve a entrar.",
+        };
+    }
 
     const privacidad = await registrarConsentimiento({
         tipo: "privacidad",
         concedido: true,
     });
-    if (!privacidad.ok) return { ok: false, error: privacidad.error };
+
+    if (!privacidad.ok) {
+        return { ok: false, error: privacidad.error };
+    }
 
     const mayoria = await registrarConsentimiento({
         tipo: "mayoria_o_tutor",
         concedido: true,
     });
-    if (!mayoria.ok) return { ok: false, error: mayoria.error };
+
+    if (!mayoria.ok) {
+        return { ok: false, error: mayoria.error };
+    }
 
     const imagen = await registrarConsentimiento({
         tipo: "imagen",
         concedido: d.consentimientoImagen,
     });
-    if (!imagen.ok) return { ok: false, error: imagen.error };
+
+    if (!imagen.ok) {
+        return { ok: false, error: imagen.error };
+    }
 
     const supabase = await crearClienteServidor();
+
     const { error } = await supabase
         .from("perfiles")
         .update({
@@ -156,12 +197,20 @@ export async function completarOnboarding(entrada: unknown): Promise<AccionAuth>
             onboarding_completado_at: new Date().toISOString(),
         })
         .eq("id", usuarioId);
-    if (error) return { ok: false, error: ERROR_GENERICO };
+
+    if (error) {
+        return { ok: false, error: ERROR_GENERICO };
+    }
 
     revalidatePath("/cuenta");
     revalidatePath("/jugadores");
+
     await invalidarRanking();
-    return { ok: true, destino: "/cuenta" };
+
+    return {
+        ok: true,
+        destino: "/cuenta",
+    };
 }
 
 // ---------------------------------------------------------
@@ -169,6 +218,8 @@ export async function completarOnboarding(entrada: unknown): Promise<AccionAuth>
 // ---------------------------------------------------------
 export async function cerrarSesion(): Promise<void> {
     const supabase = await crearClienteServidor();
+
     await supabase.auth.signOut();
+
     redirect("/");
 }

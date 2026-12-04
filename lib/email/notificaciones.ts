@@ -26,23 +26,39 @@ type InscripcionAviso = {
     } | null;
 };
 
-// Email y nombre de un jugador. Nombre y email vienen de perfiles y de Supabase Auth.
-async function datosDeJugador(id: string): Promise<{ email: string; nombre: string } | null> {
+// El correo y el nombre se guardan en la identidad deportiva, sin depender de Auth.
+async function datosDeJugador(
+    id: string
+): Promise<{ email: string; nombre: string } | null> {
     const admin = crearClienteAdmin();
-    const [{ data: perfil }, usuario] = await Promise.all([
-        admin.from("perfiles").select("nombre").eq("id", id).maybeSingle<{ nombre: string }>(),
-        admin.auth.admin.getUserById(id),
-    ]);
 
-    const email = usuario?.data?.user?.email;
-    if (!email) return null;
-    return { email, nombre: perfil?.nombre || "jugador" };
+    const { data: jugador, error } = await admin
+        .from("jugadores")
+        .select("nombre, apellidos, correo")
+        .eq("id", id)
+        .maybeSingle<{
+            nombre: string;
+            apellidos: string;
+            correo: string | null;
+        }>();
+
+    if (error || !jugador?.correo) return null;
+
+    return {
+        email: jugador.correo,
+        nombre:
+            [jugador.nombre, jugador.apellidos].filter(Boolean).join(" ") ||
+            "jugador",
+    };
 }
 
-// Avisa a los dos jugadores de una inscripción. Nunca lanza.
-export async function notificarInscripcion(inscripcionId: string, tipo: TipoAviso): Promise<void> {
+export async function notificarInscripcion(
+    inscripcionId: string,
+    tipo: TipoAviso
+): Promise<void> {
     try {
         const admin = crearClienteAdmin();
+
         const { data, error } = await admin
             .from("inscripciones")
             .select(
@@ -50,6 +66,7 @@ export async function notificarInscripcion(inscripcionId: string, tipo: TipoAvis
             )
             .eq("id", inscripcionId)
             .maybeSingle();
+
         if (error || !data) return;
 
         const insc = data as unknown as InscripcionAviso;
@@ -63,16 +80,24 @@ export async function notificarInscripcion(inscripcionId: string, tipo: TipoAvis
             precioCentimos: insc.prueba.precio_pareja_centimos,
         };
 
-        const ids = [insc.jugador_1, insc.jugador_2].filter((x): x is string => Boolean(x));
+        const ids = [insc.jugador_1, insc.jugador_2]
+            .filter((x): x is string => Boolean(x));
 
         for (const id of ids) {
             const jugador = await datosDeJugador(id);
             if (!jugador) continue;
 
-            const datos = { ...base, nombre: jugador.nombre };
+            const datos = {
+                ...base,
+                nombre: jugador.nombre,
+            };
+
             const contenido =
                 tipo === "registrada"
-                    ? inscripcionRegistrada({ ...datos, enListaEspera: insc.estado === "lista_espera" })
+                    ? inscripcionRegistrada({
+                        ...datos,
+                        enListaEspera: insc.estado === "lista_espera",
+                    })
                     : tipo === "confirmada"
                         ? inscripcionConfirmada(datos)
                         : tipo === "promocion"

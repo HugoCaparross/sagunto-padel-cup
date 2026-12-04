@@ -1,13 +1,9 @@
-import type { Metadata } from "next";
-import { RegistroForm } from "@/components/auth/FormularioAuth";
+import { redirect } from "next/navigation";
 
-export const metadata: Metadata = { title: "Crear cuenta" };
+// El registro público de jugadores se ha retirado: las inscripciones
+// se realizarán sin crear cuentas. Las cuentas nuevas las gestiona
+// exclusivamente la organización desde Supabase Auth.
 
-export default function PaginaRegistro() {
-  return (
-    <main className="mx-auto max-w-sm space-y-6 px-4 py-16">
-      <h1 className="text-2xl font-semibold">Crear cuenta</h1>
-      <RegistroForm />
-    </main>
-  );
+export default function PaginaRegistroRetirada(): never {
+  redirect("/");
 }
