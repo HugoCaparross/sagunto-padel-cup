@@ -1,0 +1,20 @@
+.empty {
+  border: 1px dashed var(--spc-border);
+  border-radius: var(--radius-l);
+  background: var(--spc-white);
+  padding: 48px 24px;
+  text-align: center;
+}
+
+.empty strong {
+  font-family: var(--font-anton), Impact, sans-serif;
+  font-size: 1.5rem;
+  text-transform: uppercase;
+}
+
+.empty p {
+  max-width: 480px;
+  margin: 8px auto 0;
+  color: var(--spc-muted);
+  line-height: 1.65;
+}

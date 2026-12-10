@@ -1,0 +1,129 @@
+.section {
+  padding: 64px 0 96px;
+  background: var(--spc-background);
+}
+
+.inner {
+  width: min(var(--container), calc(100% - 40px));
+  margin: 0 auto;
+}
+
+.blocked {
+  border-color: #e8c987;
+  background: #fff9eb;
+  color: #795300;
+}
+
+.blocked > div { display: flex; align-items: flex-start; gap: 16px; }
+
+.blocked h2 { font-size: 1.05rem; }
+.blocked p { margin-top: 6px; color: var(--spc-muted); line-height: 1.6; }
+
+.toolbar {
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.tabs {
+  min-height: 44px;
+  border: 1px solid var(--spc-border);
+  border-radius: var(--radius-pill);
+  background: var(--spc-white);
+  display: inline-flex;
+  padding: 4px;
+}
+
+.tabs button {
+  min-height: 34px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  padding: 0 14px;
+  color: var(--spc-muted);
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.tabs button[aria-selected="true"] {
+  background: var(--spc-navy);
+  color: var(--spc-white);
+}
+
+.tabs button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.tableWrap {
+  border: 1px solid var(--spc-border);
+  border-radius: var(--radius-l);
+  overflow: hidden;
+  background: var(--spc-white);
+  box-shadow: var(--spc-shadow);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.table th,
+.table td {
+  height: 72px;
+  border-bottom: 1px solid var(--spc-border);
+  padding: 0 18px;
+}
+
+.table th {
+  height: 52px;
+  background: var(--spc-surface);
+  color: var(--spc-muted);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+}
+
+.table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.position {
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--spc-border);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-anton), Impact, sans-serif;
+  font-size: 1.05rem;
+}
+
+@media (max-width: 640px) {
+  .inner {
+    width: min(100% - 32px, var(--container));
+  }
+
+  .toolbar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .tabs {
+    width: 100%;
+  }
+
+  .tabs button {
+    flex: 1;
+  }
+
+  .tableWrap {
+    overflow-x: auto;
+  }
+
+  .table {
+    min-width: 620px;
+  }
+}

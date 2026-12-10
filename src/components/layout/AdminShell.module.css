@@ -1,0 +1,28 @@
+.shell {
+  min-height: 100vh;
+  background: var(--spc-background);
+}
+
+.content {
+  min-height: 100vh;
+  margin-left: 248px;
+  padding: 36px;
+}
+
+.topbar { display: flex; justify-content: flex-end; margin: -12px 0 20px; }
+
+.loginMain {
+  min-height: 100vh;
+}
+
+@media (max-width: 920px) {
+  .shell {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .content {
+    margin-left: 0;
+    padding: 24px 16px;
+  }
+}

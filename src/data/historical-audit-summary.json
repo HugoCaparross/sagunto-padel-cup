@@ -1,0 +1,150 @@
+{
+  "source": {
+    "app": "Sagunto Padel Cup CRM",
+    "version": 9,
+    "exportedAt": "2026-12-09T13:22:54.846Z",
+    "sha256": "0e4e609001767c911d9ba684c5ee12ffa5991c1625caf643e59242cb32da9925"
+  },
+  "counts": {
+    "matches": 96,
+    "pointAwards": 36
+  },
+  "importReadiness": "blocked",
+  "readOnly": true,
+  "coverage": {
+    "categories": [
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    "tests": [
+      "1",
+      "2"
+    ],
+    "phases": [
+      "finals",
+      "groups"
+    ],
+    "draws": [
+      "",
+      "Bronce",
+      "Oro",
+      "Plata"
+    ],
+    "rounds": [
+      "",
+      "Cuartos",
+      "Final",
+      "Semifinal"
+    ],
+    "matchByFormat": {
+      "6": 71,
+      "9": 16,
+      "super": 9
+    },
+    "matchByFormatAndPhase": {
+      "6::finals": 4,
+      "6::groups": 67,
+      "9::finals": 16,
+      "super::finals": 6,
+      "super::groups": 3
+    },
+    "matchByTestCategory": {
+      "1::1": {
+        "matches": 5,
+        "uniquePairs": 3,
+        "players": 6,
+        "awardedPlayers": 6
+      },
+      "1::2": {
+        "matches": 16,
+        "uniquePairs": 8,
+        "players": 16,
+        "awardedPlayers": 16
+      },
+      "1::3": {
+        "matches": 10,
+        "uniquePairs": 4,
+        "players": 8,
+        "awardedPlayers": 8
+      },
+      "1::4": {
+        "matches": 6,
+        "uniquePairs": 3,
+        "players": 6,
+        "awardedPlayers": 6
+      },
+      "2::2": {
+        "matches": 40,
+        "uniquePairs": 14,
+        "players": 28,
+        "awardedPlayers": 20
+      },
+      "2::3": {
+        "matches": 9,
+        "uniquePairs": 4,
+        "players": 8,
+        "awardedPlayers": 8
+      },
+      "2::4": {
+        "matches": 10,
+        "uniquePairs": 4,
+        "players": 8,
+        "awardedPlayers": 8
+      }
+    }
+  },
+  "integrity": {
+    "duplicateMatchIds": 0,
+    "duplicateAwardIds": 0,
+    "pairLabelMismatches": 0,
+    "awardPairKeyMismatches": 0,
+    "awardsWithoutMatchingPairInSameTestCategory": 0,
+    "awardPlayersMissingFromMatches": 0,
+    "duplicatePairAwardsInSameTestCategory": 0,
+    "invalidMatchDates": 0,
+    "invalidAwardDates": 0,
+    "incompleteScores": 0,
+    "invalidLegacyFormatScores": 0
+  },
+  "scoreRepresentation": {
+    "score1Score2": 87,
+    "setFields": 9,
+    "incomplete": 0
+  },
+  "historicalInterpretation": {
+    "source": "crm-sagunto-padel-corregido.html",
+    "sourceSha256": "cbf9e78d3c3b26fa56b7c582c7aec0cbe669b4366ba965974eb9b31a76017e2f",
+    "formatDefinitions": {
+      "6": "one set to six games",
+      "9": "one set to nine games",
+      "super": "two sets to six games, with a super tie-break only if sets are split"
+    },
+    "phaseAndFormatWereIndependentSelectors": true,
+    "recordsValidUnderOriginalFormatValidator": 96,
+    "pointAwardMeaning": "one award amount for each named pair member; legacy ranking also adds that amount once to the pair aggregate",
+    "pointAwardsConvertedInAudit": false,
+    "currentFormatConversion": false
+  },
+  "issues": [
+    {
+      "severity": "review",
+      "code": "NAME_VARIANTS",
+      "message": "Orthographic variants are candidate identity matches only and must not be auto-merged.",
+      "recordCount": 1
+    },
+    {
+      "severity": "review",
+      "code": "CROSS_TEST_IDENTITIES",
+      "message": "Names appearing in both test series are candidate identity matches only; confirm identity before combining player history.",
+      "recordCount": 12
+    },
+    {
+      "severity": "blocked",
+      "code": "POINT_SCALE_MISSING",
+      "message": "The official scale file is required before validating or importing pointAwards.",
+      "recordCount": 0
+    }
+  ]
+}

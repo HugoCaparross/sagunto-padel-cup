@@ -1,0 +1,30 @@
+{
+  "version": "2026-12-09",
+  "source": "MATRIZ_DECISIONES_MAESTRA.csv: F-01, F-02, F-03, FMT-05",
+  "goldenPointAtDeuce": true,
+  "phases": {
+    "groups": {
+      "setsToWin": 1,
+      "gamesToWin": 6,
+      "tieBreakAt": 6,
+      "tieBreakPoints": 7,
+      "tieBreakDifference": 2
+    },
+    "elimination": {
+      "setsToWin": 1,
+      "gamesToWin": 9,
+      "tieBreakAt": 8,
+      "tieBreakPoints": 7,
+      "tieBreakDifference": 2
+    },
+    "final": {
+      "setsToWin": 2,
+      "gamesToWin": 6,
+      "tieBreakAt": 6,
+      "tieBreakPoints": 7,
+      "tieBreakDifference": 2,
+      "superTieBreakPoints": 10,
+      "superTieBreakDifference": 2
+    }
+  }
+}

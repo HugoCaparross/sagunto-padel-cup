@@ -1,0 +1,35 @@
+.section {
+  padding: 64px 0 96px;
+  background: var(--spc-background);
+}
+
+.inner {
+  width: min(var(--container), calc(100% - 40px));
+  margin: 0 auto;
+}
+
+.notice {
+  padding: 32px;
+}
+
+.notice h2 {
+  font-family: var(--font-anton), Impact, sans-serif;
+  font-size: 2rem;
+  text-transform: uppercase;
+}
+
+.notice p {
+  max-width: 760px;
+  margin-top: 12px;
+  color: var(--spc-muted);
+  line-height: 1.7;
+}
+
+.notice section {
+  margin-top: 28px;
+  padding-top: 24px;
+  border-top: 1px solid var(--spc-border);
+  scroll-margin-top: 100px;
+}
+
+.notice section h2 { font-size: 1.4rem; }

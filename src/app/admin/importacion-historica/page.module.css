@@ -1,0 +1,65 @@
+.content { margin-top: 28px; }
+
+.status {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 16px;
+  border-color: #e8c987;
+  background: #fff9eb;
+}
+
+.statusIcon {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #e8c987;
+  background: var(--spc-white);
+  color: #795300;
+}
+
+.eyebrow {
+  color: #795300;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.status h2 { margin-top: 6px; font-size: 1.1rem; }
+.status div > p:last-child { margin-top: 8px; color: var(--spc-muted); font-size: 0.84rem; line-height: 1.6; }
+
+.stats {
+  margin-top: 16px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.stat { min-height: 132px; display: flex; flex-direction: column; align-items: flex-start; }
+.stat svg { color: var(--spc-coral); }
+.stat span { margin-top: 12px; color: var(--spc-muted); font-size: 0.76rem; }
+.stat strong { margin-top: 2px; font-family: var(--font-anton), Impact, sans-serif; font-size: 1.7rem; }
+
+.columns { margin-top: 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.panel h2 { font-family: var(--font-anton), Impact, sans-serif; font-size: 1.35rem; text-transform: uppercase; }
+.panel ul { margin-top: 16px; padding: 0; list-style: none; }
+.panel li { padding: 14px 0; border-top: 1px solid var(--spc-border); }
+.panel li strong, .panel li span { display: block; }
+.panel li strong { font-size: 0.84rem; }
+.panel li span { margin-top: 5px; color: var(--spc-muted); font-size: 0.8rem; line-height: 1.55; }
+
+.legacy { margin-top: 16px; }
+.legacy h2 { font-family: var(--font-anton), Impact, sans-serif; font-size: 1.3rem; text-transform: uppercase; }
+.legacy p { margin-top: 10px; color: var(--spc-muted); font-size: 0.82rem; line-height: 1.65; }
+
+.reportLink { margin-top: 18px; color: var(--spc-muted); font-size: 0.76rem; }
+.reportLink code { color: var(--spc-navy); overflow-wrap: anywhere; }
+
+@media (max-width: 760px) {
+  .stats { grid-template-columns: 1fr; }
+  .stat { min-height: 100px; }
+  .columns { grid-template-columns: 1fr; }
+  .status { grid-template-columns: 36px minmax(0, 1fr); padding: 18px; }
+  .statusIcon { width: 36px; height: 36px; }
+}

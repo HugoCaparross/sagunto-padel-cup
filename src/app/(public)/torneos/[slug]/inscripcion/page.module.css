@@ -1,0 +1,110 @@
+.section {
+  padding: 64px 0 96px;
+  background: var(--spc-background);
+}
+
+.form {
+  width: min(820px, calc(100% - 40px));
+  margin: 0 auto;
+  display: grid;
+  gap: 20px;
+}
+
+.fieldset {
+  border: 1px solid var(--spc-border);
+  border-radius: var(--radius-l);
+  background: var(--spc-white);
+  padding: 24px;
+  display: grid;
+  gap: 16px;
+}
+
+.fieldset legend {
+  padding: 0 8px;
+  font-family: var(--font-anton), Impact, sans-serif;
+  font-size: 1.35rem;
+  text-transform: uppercase;
+}
+
+.fieldset label {
+  display: grid;
+  gap: 8px;
+  color: var(--spc-navy);
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+
+.fieldset input,
+.fieldset select {
+  width: 100%;
+  min-height: 52px;
+  border: 1px solid var(--spc-border);
+  border-radius: var(--radius-m);
+  background: var(--spc-white);
+  padding: 0 14px;
+  color: var(--spc-navy);
+}
+
+.selectGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+.check {
+  grid-template-columns: 20px 1fr;
+  align-items: start;
+  font-weight: 500;
+}
+
+.check input {
+  width: 20px;
+  min-height: 20px;
+  margin-top: 2px;
+}
+
+.message {
+  border: 1px solid var(--spc-border);
+  border-radius: var(--radius-m);
+  background: var(--spc-surface);
+  padding: 14px 16px;
+  color: var(--spc-muted);
+  line-height: 1.55;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.message strong { color: var(--spc-navy); }
+.message p { margin-top: 6px; }
+.message svg { flex: 0 0 auto; color: #795300; }
+.backLink { display: inline-flex; align-items: center; gap: 8px; color: var(--spc-coral); font-size: 0.86rem; font-weight: 800; text-underline-offset: 3px; }
+
+@media (max-width: 640px) {
+  .message { align-items: flex-start; }
+}
+
+.submit {
+  min-height: 52px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--spc-coral);
+  color: var(--spc-white);
+  font-size: 0.88rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+@media (max-width: 640px) {
+  .form {
+    width: min(100% - 32px, 820px);
+  }
+
+  .selectGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .fieldset {
+    padding: 20px 16px;
+  }
+}

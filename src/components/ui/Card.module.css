@@ -1,0 +1,6 @@
+.card {
+  border: 1px solid var(--spc-border);
+  border-radius: 20px;
+  background: var(--spc-white);
+  box-shadow: var(--spc-shadow);
+}

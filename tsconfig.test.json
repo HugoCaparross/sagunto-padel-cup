@@ -1,0 +1,16 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "module": "CommonJS",
+    "moduleResolution": "Node",
+    "target": "ES2022",
+    "outDir": ".test-dist",
+    "rootDir": "src",
+    "noEmit": false,
+    "incremental": false,
+    "types": ["node"],
+    "plugins": []
+  },
+  "include": ["src/lib/domain/match-results.ts", "src/lib/domain/schedule.ts", "src/lib/domain/registration.ts", "src/lib/admin/policy.ts"],
+  "exclude": []
+}
